@@ -24,6 +24,11 @@ SHIFT = {"slli": (0x00, 1), "srli": (0x00, 5), "srai": (0x20, 5)}
 LOAD = {"lb": 0, "lh": 1, "lw": 2, "lbu": 4, "lhu": 5}
 STORE = {"sb": 0, "sh": 1, "sw": 2}
 BRANCH = {"beq": 0, "bne": 1, "blt": 4, "bge": 5, "bltu": 6, "bgeu": 7}
+AMO = {
+    "lr.w": 0x02, "sc.w": 0x03, "amoswap.w": 0x01, "amoadd.w": 0x00,
+    "amoxor.w": 0x04, "amoand.w": 0x0c, "amoor.w": 0x08,
+    "amomin.w": 0x10, "amomax.w": 0x14, "amominu.w": 0x18, "amomaxu.w": 0x1c,
+}
 CSRI = {"csrrw": 1, "csrrs": 2, "csrrc": 3,
         "csrrwi": 5, "csrrsi": 6, "csrrci": 7}
 
@@ -93,6 +98,14 @@ def asm_one(line: str, pc: int, labels: dict[str, int]) -> int:
         src = reg(a[2]) if CSRI[op] < 4 else _u(int(a[2], 0), 5)
         return (_u(int(a[1], 0), 12) << 20) | (src << 15) \
             | (CSRI[op] << 12) | (reg(a[0]) << 7) | 0x73
+    if op in AMO:
+        f5 = AMO[op]
+        if op == "lr.w":
+            base = a[1].strip("()")
+            return (f5 << 27) | (reg(base) << 15) | (2 << 12) | (reg(a[0]) << 7) | 0x2F
+        base = a[2].strip("()")
+        return (f5 << 27) | (reg(a[1]) << 20) | (reg(base) << 15) \
+            | (2 << 12) | (reg(a[0]) << 7) | 0x2F
     if op == "ecall":
         return 0x73
     if op == "ebreak":

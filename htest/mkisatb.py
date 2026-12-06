@@ -74,7 +74,7 @@ import RvfiPins::*;
 
 (* synthesize *)
 module mk{cap}Tb(Empty);
-  HartIfc#(12, 32) cpu <- mkHart(HartCfg {{ mul: {mul}, smode: {smode}, mmu: False,
+  HartIfc#(12, 32) cpu <- mkHart(HartCfg {{ mul: {mul}, amo: False, smode: {smode}, mmu: False,
                                             rvfi: False, imsic: False }});
   RegFile#(Bit#(14), Bit#(32)) mem <- mkRegFileLoad("{hexf}", 0, {WORDS - 1});
   Reg#(Bit#(32)) cyc <- mkReg(0);

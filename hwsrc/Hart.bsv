@@ -34,13 +34,14 @@ function Reg#(t) roReg(t v) =
 
 typedef struct {
   Bool mul;
+  Bool amo;
   Bool smode;
   Bool mmu;
   Bool rvfi;
   Bool imsic;
 } HartCfg;
 
-typedef enum { Fetch, Exec, Mem, Muls, CsrRd, CsrWr }
+typedef enum { Fetch, Exec, Mem, AmoWr, Muls, CsrRd, CsrWr }
   Stage deriving (Bits, Eq, FShow);
 
 // 平台内部的三根中断线单列一个子接口：装配要把 aclint 的 mtip 与 plic 的 eip
@@ -187,6 +188,32 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
   Wire#(Bit#(32)) hidIn <- mkBypassWire;
   Wire#(Bool)     halted <- mkBypassWire;
 
+  Reg#(Bool)     resV   = roReg(False);
+  Reg#(Bit#(32)) resAd  = roReg(0);
+  Reg#(Bit#(32)) amoOld = roReg(0);
+  if (cfg.amo) begin
+    resV   <- mkReg(False);
+    resAd  <- mkReg(0);
+    amoOld <- mkReg(0);
+  end
+
+  function Bit#(32) amoAlu(AmoOp op, Bit#(32) old, Bit#(32) src2);
+    Int#(32) s1 = unpack(old);
+    Int#(32) s2 = unpack(src2);
+    case (op)
+      AmoSwap: return src2;
+      AmoAdd:  return old + src2;
+      AmoXor:  return old ^ src2;
+      AmoAnd:  return old & src2;
+      AmoOr:   return old | src2;
+      AmoMin:  return (s1 < s2) ? old : src2;
+      AmoMax:  return (s1 > s2) ? old : src2;
+      AmoMinu: return (old < src2) ? old : src2;
+      AmoMaxu: return (old > src2) ? old : src2;
+      default: return old;
+    endcase
+  endfunction
+
   function Bit#(32) rd(Bit#(5) i) = (i == 0) ? 0 : rf[i];
 
   function Action wr(Bit#(5) i, Bit#(32) v) = action
@@ -282,8 +309,9 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
   // （访问要读它们），更新计数器要排在**之后**（访问读的是旧值）。
   // 写一条里就首尾相接，bsc 判 CSR 规则永不触发。
   rule platform;
-    csrf.misa_in(32'h4000_0100 | (cfg.mul ? 32'h0000_1000 : 0)
-                 | (cfg.smode ? 32'h0014_0000 : 0));   // RV32I[M][SU]
+    csrf.misa_in(32'h4000_0100 | (cfg.amo ? 32'h0000_0001 : 0)
+                 | (cfg.mul ? 32'h0000_1000 : 0)
+                 | (cfg.smode ? 32'h0014_0000 : 0));   // RV32I[MA][SU]
     csrf.mvendorid_in(0);
     csrf.marchid_in(0);
     csrf.mhartid_in(hid);
@@ -323,6 +351,7 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
 
   // 陷入的现场保存与跳转。写 pc 与 st 由调用处统一做，这里只碰 CSR。
   function Action enterTrap(Bit#(31) code, Bool isIrq, Bit#(32) tval) = action
+    if (cfg.amo) resV <= False;
     if (deleg(code, isIrq)) begin
       csrf.sepc_in(pc[31:2]);
       csrf.scause_code_in(code);
@@ -382,7 +411,7 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
     Bool chain = iRspV && !iRspX.err && (rspAd == nPc) && !irqSeen;
     if (chain) begin
       instr <= iRspX.rdata;
-      dec   <= decode(iRspX.rdata, cfg.mul);
+      dec   <= decode(iRspX.rdata, cfg.mul, cfg.amo);
     end
     pc <= nPc;
     st <= chain ? Exec : Fetch;
@@ -416,7 +445,7 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
       trapped.send();
     end else begin
       instr <= iRspX.rdata;
-      dec   <= decode(iRspX.rdata, cfg.mul);
+      dec   <= decode(iRspX.rdata, cfg.mul, cfg.amo);
       st    <= Exec;
     end
   endrule
@@ -498,8 +527,34 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
           dReq   <= RegReq { addr: ad & ~32'h3, write: True,
                              wdata: b << {lo, 3'b000}, wstrb: strb };
           dValid <= True;
+          if (cfg.amo && resV && (ad & ~32'h3) == resAd) resV <= False;
           nSt = Mem; nPc = pc; bump = False;
         end
+      end
+      Amo: if (!cfg.amo) begin
+        enterTrap(2, False, instr);
+        nPc = trapTarget(2, False);
+        isTrap = True;
+      end else if (a[1:0] != 0) begin
+        Bit#(31) mc = (d.amoOp == AmoLr) ? 4 : 6;
+        enterTrap(mc, False, a);
+        nPc = trapTarget(mc, False);
+        isTrap = True;
+      end else if (d.amoOp == AmoSc) begin
+        resV <= False;
+        if (!resV || resAd != a) begin
+          wr(d.rd, 1);
+        end else begin
+          memAd  <= a;
+          dReq   <= RegReq { addr: a, write: True, wdata: b, wstrb: 4'b1111 };
+          dValid <= True;
+          nSt = Mem; nPc = pc; bump = False;
+        end
+      end else begin
+        memAd  <= a;
+        dReq   <= RegReq { addr: a, write: False, wdata: 0, wstrb: 4'hF };
+        dValid <= True;
+        nSt = Mem; nPc = pc; bump = False;
       end
       Csr: if (priv < d.csr[9:8] || (tvmTrap && d.csr == 'h180)) begin
              // 地址的第 9、8 位写明了这个 CSR 属于哪一级，够不着就是非法指令
@@ -521,6 +576,7 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
           nPc = trapTarget(3, False);
           isTrap = True;
         end else if (d.imm == 32'h302 && priv == 2'b11) begin  // mret
+          if (cfg.amo) resV <= False;
           nPc = {csrf.mepc, 2'b00};
           csrf.mstatus_mie_in(csrf.mstatus_mpie);
           csrf.mstatus_mpie_in(1);
@@ -529,6 +585,7 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
           // 返回后 mpp 退到实现支持的最低级：有 U 就退到 U，没有就还是 M
           csrf.mstatus_mpp_in(cfg.smode ? 2'b00 : 2'b11);
         end else if (cfg.smode && d.imm == 32'h102 && priv != 2'b00 && !tsrTrap) begin  // sret
+          if (cfg.amo) resV <= False;
           nPc = {csrf.sepc, 2'b00};
           csrf.mstatus_sie_in(csrf.mstatus_spie);
           csrf.mstatus_spie_in(1);
@@ -580,6 +637,7 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
         Auipc: begin wrRd = True; rdv = pc + d.imm; end
         Jal:   begin wrRd = True; rdv = next; end
         Jalr:  begin wrRd = True; rdv = next; end
+        Amo:   begin wrRd = (d.amoOp == AmoSc); rdv = 1; end
       endcase
       rvW.wset(writeRd((wrRd && !isTrap) ? d.rd : 0, rdv, rvBase(nPc, isTrap)));
     end
@@ -593,17 +651,39 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
   endrule
 
   rule doMem (st == Mem && dRspV);
-    dValid <= False;
+    Bool nextDValid = False;
     let d = dec;
     if (dRspX.err) begin
       // 读缺页 13、写缺页 15；总线上的访问错分别是 5 与 7。
       // tval 要的是出错的那个**虚**地址（特权规范 4.3.2）。
-      Bit#(31) code = dReq.write ? (dPf ? 15 : 7) : (dPf ? 13 : 5);
+      Bool isWrFault = dReq.write || (cfg.amo && d.kind == Amo && d.amoOp != AmoLr);
+      Bit#(31) code = isWrFault ? (dPf ? 15 : 7) : (dPf ? 13 : 5);
       enterTrap(code, False, memAd);
       pc <= trapTarget(code, False);
       st <= Fetch;
       trapped.send();
       if (cfg.rvfi) rvW.wset(access(memAd & ~32'h3, 0, 0, 0, 0, rvBase(trapTarget(code, False), True)));
+    end else if (cfg.amo && d.kind == Amo) begin
+      if (d.amoOp == AmoLr) begin
+        resV  <= True;
+        resAd <= memAd;
+        wr(d.rd, dRspX.rdata);
+        if (cfg.rvfi) rvW.wset(writeRd(d.rd, dRspX.rdata, access(memAd, 4'hF, dRspX.rdata, 0, 0, rvBase(pc + 4, False))));
+        advance(pc + 4);
+        retire.send();
+      end else if (d.amoOp == AmoSc) begin
+        wr(d.rd, 0);
+        if (cfg.rvfi) rvW.wset(writeRd(d.rd, 0, access(memAd, 0, 0, 4'hF, dReq.wdata, rvBase(pc + 4, False))));
+        advance(pc + 4);
+        retire.send();
+      end else begin
+        Bit#(32) old = dRspX.rdata;
+        Bit#(32) nv  = amoAlu(d.amoOp, old, rd(d.rs2));
+        amoOld     <= old;
+        dReq       <= RegReq { addr: memAd, write: True, wdata: nv, wstrb: 4'b1111 };
+        nextDValid  = True;
+        st         <= AmoWr;
+      end
     end else begin
       if (!dReq.write) begin
         Bit#(2)  lo = memAd[1:0];
@@ -619,6 +699,24 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
         if (cfg.rvfi) rvW.wset(writeRd(d.rd, v, access(memAd & ~32'h3, 4'hF, dRspX.rdata, 0, 0, rvBase(pc + 4, False))));
       end else if (cfg.rvfi)
         rvW.wset(access(memAd & ~32'h3, 0, 0, dReq.wstrb, dReq.wdata, rvBase(pc + 4, False)));
+      advance(pc + 4);
+      retire.send();
+    end
+    dValid <= nextDValid;
+  endrule
+
+  rule doAmoWr (cfg.amo && st == AmoWr && dRspV);
+    dValid <= False;
+    if (dRspX.err) begin
+      Bit#(31) code = dPf ? 15 : 7;
+      enterTrap(code, False, memAd);
+      pc <= trapTarget(code, False);
+      st <= Fetch;
+      trapped.send();
+      if (cfg.rvfi) rvW.wset(access(memAd, 0, 0, 0, 0, rvBase(trapTarget(code, False), True)));
+    end else begin
+      wr(dec.rd, amoOld);
+      if (cfg.rvfi) rvW.wset(writeRd(dec.rd, amoOld, access(memAd, 4'hF, amoOld, 4'hF, dReq.wdata, rvBase(pc + 4, False))));
       advance(pc + 4);
       retire.send();
     end

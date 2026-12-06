@@ -29,6 +29,10 @@ features:
     desc: M 扩展。乘法四周期、除法逐位，见 E28
     area:
       fixed: 8526.56
+  amo:
+    type: bool
+    default: false
+    desc: A 扩展（LR.W/SC.W 与 AMO*.W 原子访存）；写回成功才写 rd
   smode:
     type: bool
     default: false
@@ -41,7 +45,7 @@ features:
     desc: Sv32 地址翻译。16 条全相联 TLB（E29 定案）加两级页表遍历器；没有监管者态就没有它
     depends: [smode]
     area:
-      fixed: 25761.96
+      fixed: 26732.44
   rvfi:
     type: bool
     default: false
@@ -55,6 +59,8 @@ features:
     area:
       fixed: 3584.84
 test:
+  noarea:
+  - amo
   # 取指口与访存口在收到响应之前一直顶着 valid 与 req 不动，「响应即已被接收」，所以不看 ready
   deadread:
   - iRdy
@@ -98,7 +104,7 @@ deps:
   rvfi: ^0.1
 area:
   base:
-    fixed: 37520.84
+    fixed: 38422.44
   margin: 0.0
   model: points-additive
   error:
@@ -110,60 +116,67 @@ area:
   measured:
   - at:
       mul: false
+      amo: false
       smode: false
       mmu: false
       rvfi: false
       imsic: false
-    um2: 37520.84
+    um2: 38422.44
   - at:
       mul: true
+      amo: false
       smode: false
       mmu: false
       rvfi: false
       imsic: false
-    um2: 46047.4
+    um2: 45571.96
   - at:
       mul: false
+      amo: false
       smode: true
       mmu: false
       rvfi: false
       imsic: false
-    um2: 43693.16
+    um2: 42049.0
   - at:
       mul: false
+      amo: false
       smode: true
       mmu: true
       rvfi: false
       imsic: false
-    um2: 68908.84
+    um2: 68781.44
   - at:
       mul: false
+      amo: false
       smode: false
       mmu: false
       rvfi: true
       imsic: false
-    um2: 37839.2
+    um2: 37009.0
   - at:
       mul: false
+      amo: false
       smode: false
       mmu: false
       rvfi: false
       imsic: true
-    um2: 41105.68
+    um2: 39522.56
   - at:
       mul: true
+      amo: false
       smode: true
       mmu: true
       rvfi: true
       imsic: true
-    um2: 78178.24
+    um2: 79554.44
   corner:
     tool: ecc
     pdk: ics55
     freq_mhz: 100
-    measured: '2026-09-28'
-    toolchain: bsc 2026.01 · yosys 0.68+195 · ecc 0.1.0a11
-    gen_digest: sha256:cf70496e2419530a
+    measured: '2026-12-06'
+    toolchain: bsc 2026.01 · yosys 0.68+195 · ecc 0.1.0a12
+    gen_digest: sha256:6772379333ec564a
 dt:
   node: cpu
   compatible: [riscv]

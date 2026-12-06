@@ -9,7 +9,7 @@ import Hart::*;
 
 (* synthesize *)
 module mkRvOn(HartIfc#(12, 32));
-  let h <- mkHart(HartCfg { mul: False, smode: False, mmu: False, rvfi: True });
+  let h <- mkHart(HartCfg { mul: False, amo: False, smode: False, mmu: False, rvfi: True, imsic: False });
   return h;
 endmodule
 

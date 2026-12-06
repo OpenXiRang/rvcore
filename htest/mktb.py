@@ -26,6 +26,7 @@ cfg = json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}
 label = cfg.get("label", "")
 k = cfg.get("knobs", {})
 mul = bool(k.get("mul", True))
+amo = bool(k.get("amo", False))
 smode = bool(k.get("smode", False))
 mmu = bool(k.get("mmu", False))
 rvfi = bool(k.get("rvfi", False))
@@ -441,14 +442,39 @@ SMODE_OFF = [
     "  csrrs t2, 0x342, zero",
     "  sw   t2, 0(a0)",
 ]
-SRC = HEAD + (MEXT if mul else []) + TAIL + (SMODE if smode else SMODE_OFF) + NOCSR
+AEXT = [
+    "  lui  a1, 0x80010",
+    "  addi t2, zero, 10",
+    "  sw   t2, 16(a1)",
+    "  addi a2, a1, 16",
+    "  lr.w t3, (a2)",
+    "  sw   t3, 0(a0)",         # 10
+    "  addi t4, zero, 25",
+    "  sc.w t5, t4, (a2)",
+    "  sw   t5, 0(a0)",         # 0 (SC success)
+    "  sc.w t5, t4, (a2)",
+    "  sw   t5, 0(a0)",         # 1 (SC fail, reservation cleared)
+    "  addi t4, zero, 7",
+    "  amoadd.w t5, t4, (a2)",
+    "  sw   t5, 0(a0)",         # 25 (old)
+    "  lw   t5, 0(a2)",
+    "  sw   t5, 0(a0)",         # 32 (25 + 7)
+    "  addi t5, zero, 99",
+    "  amoswap.w t5, t5, (a2)", # rd == rs2 case
+    "  sw   t5, 0(a0)",         # 32 (old)
+    "  lw   t5, 0(a2)",
+    "  sw   t5, 0(a0)",         # 99 (new)
+]
+AEXT_EXP = [10, 0, 1, 25, 32, 32, 99]
+
+SRC = HEAD + (MEXT if mul else []) + (AEXT if amo else []) + TAIL + (SMODE if smode else SMODE_OFF) + NOCSR
 SRC += TRAPS
 # imsic 这一段排在 DELEG 前面：DELEG 末尾在等软件中断，测试台按「对完最后一项」才送那一拍边沿，
 # 接在它后面程序就停在那里等一个永远不来的中断（全开那一点 TIMEOUT 在第 69 项）
 SRC += IMSIC if imsic else []
 SRC += DELEG if smode else []
 SRC += ["done:", "  jal  zero, done"]
-EXPECT = (HEAD_EXP + (MEXT_EXP if mul else []) + TAIL_EXP
+EXPECT = (HEAD_EXP + (MEXT_EXP if mul else []) + (AEXT_EXP if amo else []) + TAIL_EXP
           + [2] + [2] + TRAPS_EXP + (IMSIC_EXP if imsic else [])
           + (DELEG_EXP if smode else []))
 
@@ -594,6 +620,7 @@ Bool trace = False;
 (* synthesize *)
 module mkHart{label}Tb(Empty);
   HartIfc#(12, 32) cpu <- mkHart(HartCfg {{ mul: {"True" if mul else "False"},
+                                            amo: {"True" if amo else "False"},
                                             smode: {"True" if smode else "False"},
                                             mmu: {"True" if mmu else "False"},
                                             rvfi: {"True" if rvfi else "False"},
