@@ -31,6 +31,9 @@ smode = bool(k.get("smode", False))
 mmu = bool(k.get("mmu", False))
 rvfi = bool(k.get("rvfi", False))
 imsic = bool(k.get("imsic", False))
+zicbom = bool(k.get("zicbom", False))
+sdtrig = bool(k.get("sdtrig", False))
+pma = bool(k.get("pma", False))
 
 
 def li(r, v):
@@ -467,15 +470,117 @@ AEXT = [
 ]
 AEXT_EXP = [10, 0, 1, 25, 32, 32, 99]
 
+
+ZICBOM_ON = [
+    *vec("cbm_trap"),
+    "  addi t2, zero, 0x70",
+    "  csrrw zero, 0x30A, t2",       # menvcfg: cbie=3, cbcfe=1
+    "  csrrs t3, 0x30A, zero",
+    "  sw   t3, 0(a0)",               # 0x70
+    "  lui  a1, 0x80010",
+    "  cbo.inval (a1)",
+    "  cbo.clean (a1)",
+    "  cbo.flush (a1)",
+    "  addi t3, zero, 42",
+    "  sw   t3, 0(a0)",               # 42 (executed without trap)
+    "  jal  zero, cbm_done",
+"cbm_trap:",
+    "  addi t3, zero, -3",
+    "  sw   t3, 0(a0)",
+    "  jal  zero, cbm_done",
+"cbm_done:",
+]
+ZICBOM_ON_EXP = [0x70, 42]
+
+ZICBOM_OFF = [
+    *vec("nocbm1"),
+    "  lui  a1, 0x80010",
+    "  cbo.flush (a1)",
+"nocbm1:",
+    "  csrrs t2, 0x342, zero",
+    "  sw   t2, 0(a0)",               # 2 (illegal instruction)
+]
+ZICBOM_OFF_EXP = [2]
+
+SDTRIG_ON = [
+    *vec("trig_trap"),
+    "  csrrs t3, 0x7A4, zero",       # tinfo
+    "  sw   t3, 0(a0)",               # 4 (type 2 mcontrol supported)
+    "  lui  t2, hi(trig_pc)",
+    "  addi t2, t2, lo(trig_pc)",
+    "  csrrw zero, 0x7A2, t2",       # tdata2 = trig_pc
+    *li("t2", 0x2000_0044),           # type=2, m=1, execute=1
+    "  csrrw zero, 0x7A1, t2",       # tdata1
+"trig_pc:",
+    "  addi t3, zero, 99",           # breakpoint fires before exec
+    "  sw   t3, 0(a0)",               # 99 (after handler clears tdata1 & resumes)
+    "  jal  zero, trig_done",
+"trig_trap:",
+    "  csrrs t2, 0x342, zero",       # mcause == 3
+    "  sw   t2, 0(a0)",
+    "  csrrw zero, 0x7A1, zero",     # clear tdata1 so mret executes trig_pc
+    "  mret",
+"trig_done:",
+]
+SDTRIG_ON_EXP = [4, 3, 99]
+
+SDTRIG_OFF = [
+    *vec("notrig1"),
+    "  csrrs t2, 0x7A1, zero",
+"notrig1:",
+    "  csrrs t2, 0x342, zero",
+    "  sw   t2, 0(a0)",               # 2 (illegal instruction)
+]
+SDTRIG_OFF_EXP = [2]
+
+PMA_ON = [
+    *vec("pma_trap"),
+    *li("a1", 0x8001_0080),
+    *li("t2", 0xCAFE_BABE),
+    "  sw   t2, 0(a1)",               # seed RAM word before locking
+    "  srli t2, a1, 2",
+    "  csrrw zero, 0x3B0, t2",       # pmpaddr0 = 0x8001_0040 >> 2
+    "  addi t2, zero, 0x91",          # L=1, A=2 (NA4), R=1, W=0, X=0
+    "  csrrw zero, 0x3A0, t2",       # pmpcfg0
+    "  lw   t3, 0(a1)",               # load allowed
+    "  sw   t3, 0(a0)",               # 0xCAFE_BABE
+    "  sw   zero, 0(a1)",             # store fault -> pma_trap (mcause=7)
+    "  jal  zero, pma_done",
+"pma_trap:",
+    "  csrrs t2, 0x342, zero",       # mcause == 7
+    "  sw   t2, 0(a0)",
+    "  csrrs t2, 0x341, zero",
+    "  addi t2, t2, 4",
+    "  csrrw zero, 0x341, t2",
+    "  mret",
+"pma_done:",
+]
+PMA_ON_EXP = [0xCAFE_BABE, 7]
+
+PMA_OFF = [
+    *vec("nopma1"),
+    "  csrrs t2, 0x3A0, zero",
+"nopma1:",
+    "  csrrs t2, 0x342, zero",
+    "  sw   t2, 0(a0)",               # 2 (illegal instruction)
+]
+PMA_OFF_EXP = [2]
+
 SRC = HEAD + (MEXT if mul else []) + (AEXT if amo else []) + TAIL + (SMODE if smode else SMODE_OFF) + NOCSR
 SRC += TRAPS
 # imsic 这一段排在 DELEG 前面：DELEG 末尾在等软件中断，测试台按「对完最后一项」才送那一拍边沿，
 # 接在它后面程序就停在那里等一个永远不来的中断（全开那一点 TIMEOUT 在第 69 项）
 SRC += IMSIC if imsic else []
+SRC += ZICBOM_ON if zicbom else ZICBOM_OFF
+SRC += SDTRIG_ON if sdtrig else SDTRIG_OFF
+SRC += PMA_ON if pma else PMA_OFF
 SRC += DELEG if smode else []
 SRC += ["done:", "  jal  zero, done"]
 EXPECT = (HEAD_EXP + (MEXT_EXP if mul else []) + (AEXT_EXP if amo else []) + TAIL_EXP
           + [2] + [2] + TRAPS_EXP + (IMSIC_EXP if imsic else [])
+          + (ZICBOM_ON_EXP if zicbom else ZICBOM_OFF_EXP)
+          + (SDTRIG_ON_EXP if sdtrig else SDTRIG_OFF_EXP)
+          + (PMA_ON_EXP if pma else PMA_OFF_EXP)
           + (DELEG_EXP if smode else []))
 
 prog = assemble(SRC)
@@ -624,7 +729,7 @@ module mkHart{label}Tb(Empty);
                                             smode: {"True" if smode else "False"},
                                             mmu: {"True" if mmu else "False"},
                                             rvfi: {"True" if rvfi else "False"},
-                                            imsic: {"True" if imsic else "False"} }});
+                                            imsic: {"True" if imsic else "False"}, zicbom: {"True" if zicbom else "False"}, sdtrig: {"True" if sdtrig else "False"}, pma: {"True" if pma else "False"} }});
   RegFile#(Bit#(8), Bit#(32)) ram <- mkRegFileFull;
 
   Reg#(Bit#(32)) cyc  <- mkReg(0);
@@ -765,4 +870,4 @@ for a, b in ((f"package Hart{label}Tb;", f"package Hart{label}SlowTb;"),
         raise SystemExit(f"慢取指那一份没生成成：模板里找不到 {a.strip()[:40]}")
     slow = slow.replace(a, b)
 (out / f"Hart{label}SlowTb.bsv").write_text(slow, encoding="utf-8")
-print(f"  程序 {len(prog)} 条指令，自检 {len(EXPECT)} 项（mul={mul} smode={smode} mmu={mmu} rvfi={rvfi} imsic={imsic}）")
+print(f"  程序 {len(prog)} 条指令，自检 {len(EXPECT)} 项（mul={mul} smode={smode} mmu={mmu} rvfi={rvfi} imsic={imsic} zicbom={zicbom} sdtrig={sdtrig} pma={pma}）")

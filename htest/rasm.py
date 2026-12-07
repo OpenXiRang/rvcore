@@ -56,56 +56,59 @@ def asm_one(line: str, pc: int, labels: dict[str, int]) -> int:
             return v - 0x1000 if v & 0x800 else v
         return labels[s] - pc if s in labels else int(s, 0)
 
+    if op in ("cbo.inval", "cbo.clean", "cbo.flush"):
+        rs2_v = {"cbo.inval": 0, "cbo.clean": 1, "cbo.flush": 2}[op]
+        return (rs2_v << 20) | (reg(a[0].strip("()")) << 15) | (2 << 12) | 0x0F
     if op in RTYPE:
         f7, f3 = RTYPE[op]
         return (f7 << 25) | (reg(a[2]) << 20) | (reg(a[1]) << 15) \
-            | (f3 << 12) | (reg(a[0]) << 7) | 0x33
+            | (f3 << 12) | (reg(a[0].strip("()")) << 7) | 0x33
     if op in ITYPE:
         return (_u(imm(a[2]), 12) << 20) | (reg(a[1]) << 15) \
-            | (ITYPE[op] << 12) | (reg(a[0]) << 7) | 0x13
+            | (ITYPE[op] << 12) | (reg(a[0].strip("()")) << 7) | 0x13
     if op in SHIFT:
         f7, f3 = SHIFT[op]
         return (f7 << 25) | (_u(imm(a[2]), 5) << 20) | (reg(a[1]) << 15) \
-            | (f3 << 12) | (reg(a[0]) << 7) | 0x13
+            | (f3 << 12) | (reg(a[0].strip("()")) << 7) | 0x13
     if op in LOAD:
         off, base = a[1].rstrip(")").split("(")
         return (_u(int(off, 0), 12) << 20) | (reg(base) << 15) \
-            | (LOAD[op] << 12) | (reg(a[0]) << 7) | 0x03
+            | (LOAD[op] << 12) | (reg(a[0].strip("()")) << 7) | 0x03
     if op in STORE:
         off, base = a[1].rstrip(")").split("(")
         v = _u(int(off, 0), 12)
-        return ((v >> 5) << 25) | (reg(a[0]) << 20) | (reg(base) << 15) \
+        return ((v >> 5) << 25) | (reg(a[0].strip("()")) << 20) | (reg(base) << 15) \
             | (STORE[op] << 12) | ((v & 0x1F) << 7) | 0x23
     if op in BRANCH:
         v = _u(imm(a[2]), 13)
         return (((v >> 12) & 1) << 31) | (((v >> 5) & 0x3F) << 25) \
-            | (reg(a[1]) << 20) | (reg(a[0]) << 15) | (BRANCH[op] << 12) \
+            | (reg(a[1]) << 20) | (reg(a[0].strip("()")) << 15) | (BRANCH[op] << 12) \
             | (((v >> 1) & 0xF) << 8) | (((v >> 11) & 1) << 7) | 0x63
     if op == "lui":
-        return (_u(imm(a[1]), 20) << 12) | (reg(a[0]) << 7) | 0x37
+        return (_u(imm(a[1]), 20) << 12) | (reg(a[0].strip("()")) << 7) | 0x37
     if op == "auipc":
-        return (_u(imm(a[1]), 20) << 12) | (reg(a[0]) << 7) | 0x17
+        return (_u(imm(a[1]), 20) << 12) | (reg(a[0].strip("()")) << 7) | 0x17
     if op == "jal":
         v = _u(imm(a[1]), 21)
         return (((v >> 20) & 1) << 31) | (((v >> 1) & 0x3FF) << 21) \
             | (((v >> 11) & 1) << 20) | (((v >> 12) & 0xFF) << 12) \
-            | (reg(a[0]) << 7) | 0x6F
+            | (reg(a[0].strip("()")) << 7) | 0x6F
     if op == "jalr":
         off, base = a[1].rstrip(")").split("(")
         return (_u(int(off, 0), 12) << 20) | (reg(base) << 15) \
-            | (reg(a[0]) << 7) | 0x67
+            | (reg(a[0].strip("()")) << 7) | 0x67
     if op in CSRI:
         src = reg(a[2]) if CSRI[op] < 4 else _u(int(a[2], 0), 5)
         return (_u(int(a[1], 0), 12) << 20) | (src << 15) \
-            | (CSRI[op] << 12) | (reg(a[0]) << 7) | 0x73
+            | (CSRI[op] << 12) | (reg(a[0].strip("()")) << 7) | 0x73
     if op in AMO:
         f5 = AMO[op]
         if op == "lr.w":
             base = a[1].strip("()")
-            return (f5 << 27) | (reg(base) << 15) | (2 << 12) | (reg(a[0]) << 7) | 0x2F
+            return (f5 << 27) | (reg(base) << 15) | (2 << 12) | (reg(a[0].strip("()")) << 7) | 0x2F
         base = a[2].strip("()")
         return (f5 << 27) | (reg(a[1]) << 20) | (reg(base) << 15) \
-            | (2 << 12) | (reg(a[0]) << 7) | 0x2F
+            | (2 << 12) | (reg(a[0].strip("()")) << 7) | 0x2F
     if op == "ecall":
         return 0x73
     if op == "ebreak":

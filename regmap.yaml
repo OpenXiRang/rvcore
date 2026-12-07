@@ -216,3 +216,61 @@ regs:
     offset: 0xF14
     desc: hart id, tied off at assembly time
     fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]
+
+  - name: menvcfg
+    offset: 0x30A
+    desc: machine environment configuration
+    feature: zicbom
+    fields:
+      - { name: cbie,  bits: "5:4", sw: rw, hw: r, reset: 0, legal: [0, 1, 3] }
+      - { name: cbcfe, bits: "6:6", sw: rw, hw: r, reset: 0 }
+
+  - name: senvcfg
+    offset: 0x10A
+    desc: supervisor environment configuration
+    feature: zicbom
+    fields:
+      - { name: cbie,  bits: "5:4", sw: rw, hw: r, reset: 0, legal: [0, 1, 3] }
+      - { name: cbcfe, bits: "6:6", sw: rw, hw: r, reset: 0 }
+
+  - name: pmpcfg0
+    offset: 0x3A0
+    desc: physical memory protection configuration 0
+    feature: pma
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: pmpaddr0
+    offset: 0x3B0
+    desc: physical memory protection address 0
+    feature: pma
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: pmpaddr1
+    offset: 0x3B1
+    desc: physical memory protection address 1
+    feature: pma
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: tselect
+    offset: 0x7A0
+    desc: trigger select register
+    feature: sdtrig
+    fields: [ { name: val, bits: "0:0", sw: rw, hw: r, reset: 0, legal: [0] } ]
+
+  - name: tdata1
+    offset: 0x7A1
+    desc: trigger data 1 (mcontrol)
+    feature: sdtrig
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: tdata2
+    offset: 0x7A2
+    desc: trigger data 2 (match address)
+    feature: sdtrig
+    fields: [ { name: val, width: 32, sw: rw, hw: r, reset: 0 } ]
+
+  - name: tinfo
+    offset: 0x7A4
+    desc: trigger info
+    feature: sdtrig
+    fields: [ { name: val, width: 32, sw: r, hw: w, volatile: true } ]

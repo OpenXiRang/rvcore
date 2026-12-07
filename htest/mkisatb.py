@@ -22,7 +22,7 @@ label = cfg.get("label", "")
 k = cfg.get("knobs", {})
 mul = bool(k.get("mul", True))
 smode = bool(k.get("smode", False))
-if any(k.get(x) for x in ("mmu", "rvfi", "imsic")):
+if any(k.get(x) for x in ("mmu", "rvfi", "imsic", "zicbom", "sdtrig", "pma")):
     sys.exit(0)
 
 pre = os.environ.get("RISCV_PREFIX") or next(

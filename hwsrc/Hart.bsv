@@ -39,6 +39,9 @@ typedef struct {
   Bool mmu;
   Bool rvfi;
   Bool imsic;
+  Bool zicbom;
+  Bool sdtrig;
+  Bool pma;
 } HartCfg;
 
 typedef enum { Fetch, Exec, Mem, AmoWr, Muls, CsrRd, CsrWr }
@@ -94,7 +97,7 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
     // 生成的包装层照统一的形状写，这两条 proviso 把它们钉在唯一合法的值上。
     provisos (Add#(aw, 0, 12), Add#(dw, 0, 32));
 
-  RvcoreRegsIfc#(aw, dw) csrf <- mkRvcoreRegs(RvcoreRegsCfg { smode: cfg.smode, mmu: cfg.mmu });
+  RvcoreRegsIfc#(aw, dw) csrf <- mkRvcoreRegs(RvcoreRegsCfg { smode: cfg.smode, mmu: cfg.mmu, zicbom: cfg.zicbom, sdtrig: cfg.sdtrig, pma: cfg.pma });
   MuldivIfc md <- (cfg.mul ? mkMuldiv : mkMuldivNone);
 
   Vector#(32, Reg#(Bit#(32))) rf <- replicateM(mkConfigReg(0));
@@ -256,6 +259,31 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
     endcase
   endfunction
 
+
+  function Tuple2#(Bool, Bool) pmpEntryCheck(Bit#(8) cfgB, Bit#(32) loAd, Bit#(32) paddr, Bit#(32) ad, Bit#(2) accKind, Bit#(2) effPriv);
+    Bit#(2) am = cfgB[4:3];
+    Bit#(32) hiAd = {paddr[29:0], 2'b00};
+    Bit#(32) mask = ~(paddr ^ (paddr + 1));
+    Bool m = (am == 1) ? ((ad >= loAd) && (ad < hiAd))
+           : (am == 2) ? (ad[31:2] == paddr[29:0])
+           : (am == 3) ? (((ad >> 2) & mask) == (paddr & mask))
+           : False;
+    Bool enf = (effPriv != 2'b11) || (cfgB[7] == 1);
+    Bool ok = (accKind == 0) ? (cfgB[0] == 1)
+            : (accKind == 1) ? (cfgB[1] == 1)
+            : (cfgB[2] == 1);
+    return tuple2(m, m && enf && !ok);
+  endfunction
+
+  function Bool pmaFail(Bit#(32) ad, Bit#(2) accKind, Bit#(2) effPriv);
+    if (!cfg.pma) return False;
+    else begin
+      match {.m0, .f0} = pmpEntryCheck(csrf.pmpcfg0[7:0], 0, csrf.pmpaddr0, ad, accKind, effPriv);
+      match {.m1, .f1} = pmpEntryCheck(csrf.pmpcfg0[15:8], {csrf.pmpaddr0[29:0], 2'b00}, csrf.pmpaddr1, ad, accKind, effPriv);
+      return m0 ? f0 : (m1 ? f1 : False);
+    end
+  endfunction
+
   Bit#(2) priv = cfg.smode ? privR : 2'b11;
   // S 态里被 M 截获的三件事（3.1.6.5）：TVM 管 satp 与 sfence.vma，TSR 管 sret
   Bool tvmTrap = cfg.smode && priv == 2'b01 && csrf.mstatus_tvm == 1;
@@ -318,6 +346,7 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
     csrf.mip_msip_in(msipIn ? 1 : 0);
     csrf.mip_mtip_in(mtipIn ? 1 : 0);
     csrf.mip_meip_in(meipIn ? 1 : 0);
+    if (cfg.sdtrig) csrf.tinfo_in(32'h0000_0004);
     hid <= hidIn;
   endrule
 
@@ -411,7 +440,7 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
     Bool chain = iRspV && !iRspX.err && (rspAd == nPc) && !irqSeen;
     if (chain) begin
       instr <= iRspX.rdata;
-      dec   <= decode(iRspX.rdata, cfg.mul, cfg.amo);
+      dec   <= decode(iRspX.rdata, cfg.mul, cfg.amo, cfg.zicbom);
     end
     pc <= nPc;
     st <= chain ? Exec : Fetch;
@@ -445,7 +474,7 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
       trapped.send();
     end else begin
       instr <= iRspX.rdata;
-      dec   <= decode(iRspX.rdata, cfg.mul, cfg.amo);
+      dec   <= decode(iRspX.rdata, cfg.mul, cfg.amo, cfg.zicbom);
       st    <= Exec;
     end
   endrule
@@ -462,7 +491,22 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
     Bool     bump = True;          // 这条指令这一拍就退休了吗
     Bool     isTrap = False;       // 这条指令陷入了（仍出 RVFI 记录，但不算 minstret）
 
-    case (d.kind)
+    Bool trigHit = cfg.sdtrig && (csrf.tselect == 0) && (csrf.tdata1[31:28] == 4'h2) && (csrf.tdata1[2] == 1)
+                && (((priv == 2'b11) && (csrf.tdata1[6] == 1))
+                    || ((priv == 2'b01) && (csrf.tdata1[4] == 1))
+                    || ((priv == 2'b00) && (csrf.tdata1[3] == 1)))
+                && (pc == csrf.tdata2);
+    Bit#(2) dPrivEff = (cfg.smode && csrf.mstatus_mprv == 1) ? csrf.mstatus_mpp : priv;
+
+    if (pmaFail(pc, 2, priv)) begin
+      enterTrap(1, False, pc);
+      nPc = trapTarget(1, False);
+      isTrap = True;
+    end else if (trigHit) begin
+      enterTrap(3, False, pc);
+      nPc = trapTarget(3, False);
+      isTrap = True;
+    end else case (d.kind)
       Reg: if (d.isMul) begin
              md.start(d.alu, a, b);
              nSt  = Muls;
@@ -502,6 +546,10 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
           enterTrap(4, False, ad);
           nPc = trapTarget(4, False);
           isTrap = True;
+        end else if (pmaFail(ad, 0, dPrivEff)) begin
+          enterTrap(5, False, ad);
+          nPc = trapTarget(5, False);
+          isTrap = True;
         end else begin
           memAd  <= ad;
           dReq   <= RegReq { addr: ad & ~32'h3, write: False,
@@ -522,6 +570,10 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
           enterTrap(6, False, ad);
           nPc = trapTarget(6, False);
           isTrap = True;
+        end else if (pmaFail(ad, 1, dPrivEff)) begin
+          enterTrap(7, False, ad);
+          nPc = trapTarget(7, False);
+          isTrap = True;
         end else begin
           memAd  <= ad;
           dReq   <= RegReq { addr: ad & ~32'h3, write: True,
@@ -537,6 +589,11 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
         isTrap = True;
       end else if (a[1:0] != 0) begin
         Bit#(31) mc = (d.amoOp == AmoLr) ? 4 : 6;
+        enterTrap(mc, False, a);
+        nPc = trapTarget(mc, False);
+        isTrap = True;
+      end else if (pmaFail(a, (d.amoOp == AmoLr) ? 0 : 1, dPrivEff)) begin
+        Bit#(31) mc = (d.amoOp == AmoLr) ? 5 : 7;
         enterTrap(mc, False, a);
         nPc = trapTarget(mc, False);
         isTrap = True;
@@ -556,7 +613,7 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
         dValid <= True;
         nSt = Mem; nPc = pc; bump = False;
       end
-      Csr: if (priv < d.csr[9:8] || (tvmTrap && d.csr == 'h180)) begin
+      Csr: if (priv < d.csr[9:8] || (tvmTrap && d.csr == 'h180) || (cfg.zicbom && !cfg.smode && d.csr == 'h10A)) begin
              // 地址的第 9、8 位写明了这个 CSR 属于哪一级，够不着就是非法指令
              enterTrap(2, False, instr);
              nPc = trapTarget(2, False);
@@ -607,6 +664,24 @@ module mkHart#(HartCfg cfg)(HartIfc#(aw, dw))
           // U 态一条 mret 就跳到 mepc，还把特权级设成 mpp。
           enterTrap(2, False, instr);
           nPc = trapTarget(2, False);
+          isTrap = True;
+        end
+      end
+      Cbo: if (!cfg.zicbom) begin
+        enterTrap(2, False, instr);
+        nPc = trapTarget(2, False);
+        isTrap = True;
+      end else begin
+        Bool mOk = (priv == 2'b11) || ((d.imm[1:0] == 0) ? (csrf.menvcfg_cbie != 0) : (csrf.menvcfg_cbcfe == 1));
+        Bool sOk = !cfg.smode || (priv != 2'b00) || ((d.imm[1:0] == 0) ? (csrf.senvcfg_cbie != 0) : (csrf.senvcfg_cbcfe == 1));
+        if (!mOk || !sOk) begin
+          enterTrap(2, False, instr);
+          nPc = trapTarget(2, False);
+          isTrap = True;
+        end else if (pmaFail(a, (d.imm[1:0] == 0) ? 0 : 1, dPrivEff)) begin
+          Bit#(31) mc = (d.imm[1:0] == 0) ? 5 : 7;
+          enterTrap(mc, False, a);
+          nPc = trapTarget(mc, False);
           isTrap = True;
         end
       end

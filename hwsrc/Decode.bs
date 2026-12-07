@@ -19,7 +19,7 @@ data AluOp = OpAdd | OpSub | OpSll | OpSlt | OpSltu | OpXor | OpSrl | OpSra
   deriving (Bits, Eq, FShow)
 
 data Kind = Reg | Imm | Branch | Load | Store | Jal | Jalr | Lui | Auipc
-          | Csr | Sys | Amo | Bad
+          | Csr | Sys | Amo | Cbo | Bad
   deriving (Bits, Eq, FShow)
 
 data AmoOp = AmoLr | AmoSc | AmoSwap | AmoAdd | AmoXor | AmoAnd | AmoOr
@@ -114,8 +114,8 @@ decodeAmo d0 i =
        0x1c -> d0 { kind = Amo; amoOp = AmoMaxu }
        _    -> d0
 
-decode :: Bit 32 -> Bool -> Bool -> Decoded
-decode i hasMul hasAmo =
+decode :: Bit 32 -> Bool -> Bool -> Bool -> Decoded
+decode i hasMul hasAmo hasZicbom =
   let op :: Bit 7
       op = i[6:0]
       fn3 :: Bit 3
@@ -146,7 +146,11 @@ decode i hasMul hasAmo =
                            imm = zeroExtend i[19:15] }
        -- fence 当空操作，本实现顺序执行。译成 addi x0, x0, 0：记成 Sys 的话立即数是 0，
        -- 执行那边就当成 ecall 陷进去了（riscv-tests 的 p 环境每个测试都撞在这里）
-       0x0f -> d0 { kind = Imm; alu = OpAdd; rd = 0; rs1 = 0; imm = 0 }
+       0x0f -> if fn3 == 0 || fn3 == 1
+                 then d0 { kind = Imm; alu = OpAdd; rd = 0; rs1 = 0; imm = 0 }
+                 else if hasZicbom && fn3 == 2 && i[11:7] == 0 && fn7 == 0 && (i[24:20] == 0 || i[24:20] == 1 || i[24:20] == 2)
+                   then d0 { kind = Cbo; imm = zeroExtend i[24:20] }
+                   else d0
        0x2f -> if hasAmo && fn3 == 2 then decodeAmo d0 i else d0
        _ -> d0
 
