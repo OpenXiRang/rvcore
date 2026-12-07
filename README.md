@@ -1,36 +1,85 @@
-# rvcore
+<div align="center">
 
-Our RISC-V core in Bluespec: RV32IM, with supervisor mode and an Sv32 MMU as features.
+<h1>rvcore</h1>
 
-![maturity](https://img.shields.io/badge/maturity-simulated-yellow) ![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0%20OR%20MulanPSL--2.0-blue)
+<a href="https://github.com/Tape-Out/xrspec"><img alt="spec" src="https://img.shields.io/badge/spec-v0.3-2E3440?style=flat-square"></a>
+<img alt="lang" src="https://img.shields.io/badge/lang-BSV+BH-4C6A92?style=flat-square">
+<a href="LICENSE-MIT"><img alt="MIT" src="https://img.shields.io/badge/MIT-5E81AC?style=flat-square"></a>
+<a href="LICENSE-APACHE"><img alt="Apache-2.0" src="https://img.shields.io/badge/Apache--2.0-6D8CB5?style=flat-square"></a>
+<a href="LICENSE-MULAN"><img alt="MulanPSL-2.0" src="https://img.shields.io/badge/MulanPSL--2.0-8FC6D6?style=flat-square"></a>
 
-Part of the [Tape-Out](https://github.com/Tape-Out) IP library: Bluespec IP over the
-bus-neutral contracts in [`hwcore`](https://github.com/Tape-Out/hwcore), assembled by
-[`xirang`](https://github.com/Tape-Out/xirang). Maturity runs `planned` -> `simulated` ->
-`fpga-proven` -> `asic-ready` -> `silicon-proven`.
+<sub>Three stages, stall rather than bypass, four cycle multiply.</sub>
 
-## Status
+</div>
 
-Simulated. Three stages that stall rather than bypass, a four-cycle multiplier and a bit-serial divider. The core module keeps the RISC-V name, `mkHart`.
+<hr>
 
-| Feature | What it adds |
-|:--:|:--|
-| `mul` | the M extension (on by default) |
-| `smode` | supervisor mode: delegation, supervisor trap state, `sret` |
-| `mmu` | Sv32 translation with a 16-entry TLB and a two-level walker; needs `smode` |
-| `rvfi` | the RVFI retirement port for riscv-formal |
-| `imsic` | the AIA indirect CSRs and the interrupt file window |
+<h3>Configuration</h3>
 
-There are no A or C extensions yet; Linux on a multicore SoC needs the first. A self-checking program runs at every point of the configuration matrix. Upstream's riscv-tests `rv32ui` and `rv32um` run in the physical environment (`htest/mkisatb.py`) at the points where `mmu`, `rvfi` and `imsic` are off, since that environment exercises none of them. `ma_data` is left out because misaligned accesses trap here, which the specification allows.
+<div align="center">
+<table>
+<tr><th align="center" valign="middle"><small>Knob</small></th><th align="center" valign="middle"><small>Default</small></th><th align="center" valign="middle"><small>Type / Domain</small></th><th align="center" valign="middle"><small>Description</small></th></tr>
+<tr><td align="center" valign="middle"><small><code>mul</code></small></td><td align="center" valign="middle"><small><code>True</code></small></td><td align="center" valign="middle"><small><code>bool</code></small></td><td align="center" valign="middle"><small>Feature toggle mul</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>amo</code></small></td><td align="center" valign="middle"><small><code>False</code></small></td><td align="center" valign="middle"><small><code>bool</code></small></td><td align="center" valign="middle"><small>Feature toggle amo</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>smode</code></small></td><td align="center" valign="middle"><small><code>False</code></small></td><td align="center" valign="middle"><small><code>bool</code></small></td><td align="center" valign="middle"><small>Feature toggle smode</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>mmu</code></small></td><td align="center" valign="middle"><small><code>False</code></small></td><td align="center" valign="middle"><small><code>bool</code></small></td><td align="center" valign="middle"><small>Feature toggle mmu</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>rvfi</code></small></td><td align="center" valign="middle"><small><code>False</code></small></td><td align="center" valign="middle"><small><code>bool</code></small></td><td align="center" valign="middle"><small>Feature toggle rvfi</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>imsic</code></small></td><td align="center" valign="middle"><small><code>False</code></small></td><td align="center" valign="middle"><small><code>bool</code></small></td><td align="center" valign="middle"><small>Feature toggle imsic</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>zicbom</code></small></td><td align="center" valign="middle"><small><code>False</code></small></td><td align="center" valign="middle"><small><code>bool</code></small></td><td align="center" valign="middle"><small>Feature toggle zicbom</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>sdtrig</code></small></td><td align="center" valign="middle"><small><code>False</code></small></td><td align="center" valign="middle"><small><code>bool</code></small></td><td align="center" valign="middle"><small>Feature toggle sdtrig</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>pma</code></small></td><td align="center" valign="middle"><small><code>False</code></small></td><td align="center" valign="middle"><small><code>bool</code></small></td><td align="center" valign="middle"><small>Feature toggle pma</small></td></tr>
+</table>
+</div>
 
-## License
+<details>
+<summary><sub>Register Map</sub></summary>
 
-任选其一：
+<br />
 
-- [MIT](LICENSE-MIT)
-- [Apache 2.0](LICENSE-APACHE)
-- [木兰宽松许可证 第2版](LICENSE-MULAN)
+<div align="center">
+<table>
+<tr><th align="center" valign="middle"><small>Offset</small></th><th align="center" valign="middle"><small>Register</small></th><th align="center" valign="middle"><small>Description</small></th></tr>
+<tr><td align="center" valign="middle"><small><code>0x300</code></small></td><td align="center" valign="middle"><small><code>mstatus</code></small></td><td align="center" valign="middle"><small>machine status</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x301</code></small></td><td align="center" valign="middle"><small><code>misa</code></small></td><td align="center" valign="middle"><small>extensions, read only in this implementation</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x302</code></small></td><td align="center" valign="middle"><small><code>medeleg</code></small></td><td align="center" valign="middle"><small>exception delegation to supervisor</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x303</code></small></td><td align="center" valign="middle"><small><code>mideleg</code></small></td><td align="center" valign="middle"><small>interrupt delegation to supervisor</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x304</code></small></td><td align="center" valign="middle"><small><code>mie</code></small></td><td align="center" valign="middle"><small>interrupt enable</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x305</code></small></td><td align="center" valign="middle"><small><code>mtvec</code></small></td><td align="center" valign="middle"><small>trap vector base and mode</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x340</code></small></td><td align="center" valign="middle"><small><code>mscratch</code></small></td><td align="center" valign="middle"><small>scratch register for the trap handler</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x341</code></small></td><td align="center" valign="middle"><small><code>mepc</code></small></td><td align="center" valign="middle"><small>exception program counter</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x342</code></small></td><td align="center" valign="middle"><small><code>mcause</code></small></td><td align="center" valign="middle"><small>trap cause</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x343</code></small></td><td align="center" valign="middle"><small><code>mtval</code></small></td><td align="center" valign="middle"><small>bad address or instruction</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x344</code></small></td><td align="center" valign="middle"><small><code>mip</code></small></td><td align="center" valign="middle"><small>interrupt pending, driven by the platform</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x100</code></small></td><td align="center" valign="middle"><small><code>sstatus</code></small></td><td align="center" valign="middle"><small>supervisor status, a masked view of mstatus</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x104</code></small></td><td align="center" valign="middle"><small><code>sie</code></small></td><td align="center" valign="middle"><small>supervisor interrupt enable, a masked view of mie</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x144</code></small></td><td align="center" valign="middle"><small><code>sip</code></small></td><td align="center" valign="middle"><small>supervisor interrupt pending, a masked view of mip</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x180</code></small></td><td align="center" valign="middle"><small><code>satp</code></small></td><td align="center" valign="middle"><small>supervisor address translation and protection</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x105</code></small></td><td align="center" valign="middle"><small><code>stvec</code></small></td><td align="center" valign="middle"><small>supervisor trap vector base and mode</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x140</code></small></td><td align="center" valign="middle"><small><code>sscratch</code></small></td><td align="center" valign="middle"><small>scratch register for the supervisor trap handler</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x141</code></small></td><td align="center" valign="middle"><small><code>sepc</code></small></td><td align="center" valign="middle"><small>supervisor exception program counter</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x142</code></small></td><td align="center" valign="middle"><small><code>scause</code></small></td><td align="center" valign="middle"><small>supervisor trap cause</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0x143</code></small></td><td align="center" valign="middle"><small><code>stval</code></small></td><td align="center" valign="middle"><small>supervisor bad address or instruction</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0xB00</code></small></td><td align="center" valign="middle"><small><code>mcycle</code></small></td><td align="center" valign="middle"><small>cycle counter, low word, read only in this implementation</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0xB02</code></small></td><td align="center" valign="middle"><small><code>minstret</code></small></td><td align="center" valign="middle"><small>retired instruction counter, low word, read only in this implementation</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0xF11</code></small></td><td align="center" valign="middle"><small><code>mvendorid</code></small></td><td align="center" valign="middle"><small>vendor, zero means not implemented</small></td></tr>
+<tr><td align="center" valign="middle"><small><code>0xF12</code></small></td><td align="center" valign="middle"><small><code>marchid</code></small></td><td align="center" valign="middle"><small>architecture id</small></td></tr>
+</table>
+</div>
 
-`SPDX-License-Identifier: MIT OR Apache-2.0 OR MulanPSL-2.0`
+</details>
 
-除非另行说明，你提交的贡献按上述三者同时授权，不附加其他条件。
+<hr>
+
+<h3>Usage</h3>
+
+```console
+$ ran lint rvcore
+$ ran test rvcore
+$ ran export rvcore -f rdl
+```
+
+<hr>
+
+<h3>License</h3>
+
+Licensed under [MIT](LICENSE-MIT), [Apache-2.0](LICENSE-APACHE), or [MulanPSL-2.0](LICENSE-MULAN).
