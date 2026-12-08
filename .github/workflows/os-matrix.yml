@@ -1,0 +1,13 @@
+name: os-matrix
+
+on:
+  schedule:
+    - cron: "17 5 1,16 * *"
+  workflow_dispatch:
+
+jobs:
+  os:
+    uses: Tape-Out/.github/.github/workflows/os-matrix.yml@main
+    with:
+      profile: "opensbi,freertos,rtthread,zephyr,nuttx,difftest,riscv-tests"
+      cmd: "qemu-system-riscv32 --version"
