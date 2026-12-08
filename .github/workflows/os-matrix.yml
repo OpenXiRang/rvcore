@@ -7,7 +7,6 @@ on:
 
 jobs:
   os:
-    uses: Tape-Out/.github/.github/workflows/os-matrix.yml@main
+    uses: OpenXiRang/.github/.github/workflows/os-matrix.yml@main
     with:
-      profile: "opensbi,freertos,rtthread,zephyr,nuttx,difftest,riscv-tests"
-      cmd: "qemu-system-riscv32 --version"
+      profile: "opensbi,rustsbi,drivers,freertos,rtthread,difftest"

@@ -21,6 +21,7 @@ cfg = json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}
 label = cfg.get("label", "")
 k = cfg.get("knobs", {})
 mul = bool(k.get("mul", True))
+amo = bool(k.get("amo", False))
 smode = bool(k.get("smode", False))
 if any(k.get(x) for x in ("mmu", "rvfi", "imsic", "zicbom", "sdtrig", "pma")):
     sys.exit(0)
@@ -34,13 +35,13 @@ if not (up / "env/p/link.ld").is_file():
 
 WORDS = 1 << 14
 # 不适用的：非对齐访存这颗核是报异常的（规范允许，自检台查过），ma_data 要硬件支持或 M 态模拟
-SKIP = {"rv32ui-p-ma_data"}
+SKIP = {"rv32ui-p-ma_data", "rv32ua-p-amocas_w", "rv32ua-p-amocas_d"}
 build = out / f"isa{label}"
 build.mkdir(parents=True, exist_ok=True)
-suites = ["rv32ui"] + (["rv32um"] if mul else [])
+suites = ["rv32ui"] + (["rv32um"] if mul else []) + (["rv32ua"] if amo else [])
 if want := os.environ.get("ISA_SUITES"):
     suites = [s for s in suites + ["rv32mi"] if s in want.split(",")]
-march = ("rv32im" if mul else "rv32i") + "_zicsr_zifencei"
+march = ("rv32i" + ("m" if mul else "") + ("a" if amo else "")) + "_zicsr_zifencei"
 n = 0
 for suite in suites:
     for s in sorted((up / "isa" / suite).glob("*.S")):
@@ -74,7 +75,7 @@ import RvfiPins::*;
 
 (* synthesize *)
 module mk{cap}Tb(Empty);
-  HartIfc#(12, 32) cpu <- mkHart(HartCfg {{ mul: {mul}, amo: False, smode: {smode}, mmu: False,
+  HartIfc#(12, 32) cpu <- mkHart(HartCfg {{ mul: {mul}, amo: {amo}, smode: {smode}, mmu: False,
                                             rvfi: False, imsic: False }});
   RegFile#(Bit#(14), Bit#(32)) mem <- mkRegFileLoad("{hexf}", 0, {WORDS - 1});
   Reg#(Bit#(32)) cyc <- mkReg(0);
@@ -133,4 +134,4 @@ endmodule
 endpackage
 ''', encoding="utf-8")
         n += 1
-print(f"  riscv-tests {n} 个（{' '.join(suites)}，mul={mul} smode={smode}）")
+print(f"  riscv-tests {n} 个（{' '.join(suites)}，mul={mul} amo={amo} smode={smode}）")
