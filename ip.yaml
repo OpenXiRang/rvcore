@@ -1,12 +1,13 @@
 name: rvcore
 version: 0.1.0
-spec: '0.3'
+spec: '2.0'
 kind: ip
+layer: L4
 lang:
 - bsv
 - bh
 identity:
-  slug: rvcore-tapeout-bsv
+  slug: rvcore-openxirang-bsv
   display_name: RV32IM core
   summary: Three stages, stall rather than bypass, four cycle multiply.
   category: core
@@ -21,6 +22,11 @@ contract:
     shape: none
     aw: 12
     dw: 32
+socket:
+  kind: core
+  tier: A
+  iface: RegManager
+  coherent: false
 params: {}
 features:
   mul:
@@ -39,7 +45,8 @@ features:
     type: bool
     default: false
     desc: Sv32 地址翻译。16 条全相联 TLB（E29 定案）加两级页表遍历器；没有监管者态就没有它
-    depends: [smode]
+    depends:
+    - smode
   rvfi:
     type: bool
     default: false
@@ -98,16 +105,56 @@ emit:
   - name: imsic
     type: HartImsic
 deps:
-  hwcore: ^0.1
-  rvfi: ^0.1
+  xrabi: ^0.1
+  xrmath: ^0.1
 dt:
   node: cpu
-  compatible: [riscv]
+  compatible:
+  - riscv
   props:
-  - {name: "riscv,isa-base", value: rv32i}
-  - {name: "riscv,isa-extensions", value: [i, m, a, zicsr, zifencei], when: {mul: true, amo: true}}
-  - {name: "riscv,isa-extensions", value: [i, m, zicsr, zifencei], when: {mul: true, amo: false}}
-  - {name: "riscv,isa-extensions", value: [i, a, zicsr, zifencei], when: {mul: false, amo: true}}
-  - {name: "riscv,isa-extensions", value: [i, zicsr, zifencei], when: {mul: false, amo: false}}
-  - {name: mmu-type, value: "riscv,sv32", when: {mmu: true}}
-  - {name: mmu-type, value: "riscv,none", when: {mmu: false}}
+  - name: riscv,isa-base
+    value: rv32i
+  - name: riscv,isa-extensions
+    value:
+    - i
+    - m
+    - a
+    - zicsr
+    - zifencei
+    when:
+      mul: true
+      amo: true
+  - name: riscv,isa-extensions
+    value:
+    - i
+    - m
+    - zicsr
+    - zifencei
+    when:
+      mul: true
+      amo: false
+  - name: riscv,isa-extensions
+    value:
+    - i
+    - a
+    - zicsr
+    - zifencei
+    when:
+      mul: false
+      amo: true
+  - name: riscv,isa-extensions
+    value:
+    - i
+    - zicsr
+    - zifencei
+    when:
+      mul: false
+      amo: false
+  - name: mmu-type
+    value: riscv,sv32
+    when:
+      mmu: true
+  - name: mmu-type
+    value: riscv,none
+    when:
+      mmu: false
