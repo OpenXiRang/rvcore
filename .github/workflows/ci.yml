@@ -7,4 +7,4 @@ jobs:
       contents: write
     with:
       # htest/mkisatb.py 用它编 riscv-tests
-      apt: gcc-riscv64-unknown-elf
+      apt: verilator gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf

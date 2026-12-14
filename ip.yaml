@@ -68,6 +68,13 @@ features:
     default: false
     desc: 轻量级 PMP/PMA 物理内存属性检查（pmpcfg0/pmpaddr0/pmpaddr1），支持 TOR/NA4/NAPOT 读写执行保护
 test:
+  upstream:
+  - name: rtos
+    task: rtos
+    timeout: 600
+    when:
+      mul: true
+      smode: false
   noarea:
   - amo
   deadread:
@@ -175,3 +182,7 @@ sched:
       req_to_rsp: false
       rdy_to_req: false
       rsp_to_req: false
+tasks:
+  rtos:
+    desc: 真实 FreeRTOS-Kernel 双任务抢占与队列/信号量在 mkHart Verilator RTL 启动
+    run: bash htest/rtos_boot.sh {{out}}
