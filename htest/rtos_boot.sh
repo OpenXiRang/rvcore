@@ -13,6 +13,11 @@ fi
 # Generate RvcoreRegs.bsv & compile mkRvcoreRtosTop.v
 WS="${OUT}/ws"
 mkdir -p "$WS"
+if [ -z "${XR_REPOS:-}" ]; then
+  for cand in "$(cd "$ROOT/.." && pwd)" /tmp/ws "${GITHUB_WORKSPACE:-}/.." "$HOME/xr/repos"; do
+    if [ -d "$cand/xrabi" ]; then XR_REPOS="$cand"; break; fi
+  done
+fi
 XR_REPOS="${XR_REPOS:-$(cd "$ROOT/.." && pwd)}"
 for p in xrabi xrmath xrchan xrtrust; do
   [ -d "$XR_REPOS/$p" ] && ln -s "$XR_REPOS/$p" "$WS/$p"
