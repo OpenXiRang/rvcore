@@ -16,3 +16,45 @@ jobs:
       timeout_minutes: 120
       idle_timeout_sec: 420
       max_suite_sec: 3600
+
+  sbi-smode-rtl:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Verilator and RISC-V GCC
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends             verilator gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf             python3-yaml python3-pip curl xz-utils
+      - name: Cache BSC 2026.01
+        id: bsc-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/bsc-install
+          key: bsc-2026.01-ubuntu-26.04
+      - name: Install BSC 2026.01
+        if: steps.bsc-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          for d in ubuntu-24.04 ubuntu-22.04; do
+            url="https://github.com/B-Lang-org/bsc/releases/download/2026.01/bsc-2026.01-$d.tar.gz"
+            if curl -fsSL "$url" -o /tmp/bsc.tgz; then break; fi
+          done
+          mkdir -p "$HOME/bsc-install"
+          tar xzf /tmp/bsc.tgz -C "$HOME/bsc-install" --strip-components=1
+          rm -f /tmp/bsc.tgz
+      - name: Run M-mode SBI + S-mode Sv32/AMO/Zicbom/sdtrig/PMP Verilator RTL test
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/bsc-install/bin:$PATH"
+          git clone --depth=1 https://github.com/OpenXiRang/xirang /tmp/xirang
+          python3 -m pip install --break-system-packages -q --no-deps /tmp/xirang/packages/xirang-* /tmp/xirang/packages/xirang
+          mkdir -p /tmp/ws
+          for r in xrabi xrmath xrchan xrtrust; do
+            git clone --depth=1 "https://github.com/OpenXiRang/$r" "/tmp/ws/$r"
+          done
+          export XR_REPOS=/tmp/ws
+          export XR_PY=python3
+          chmod +x htest/sbi_smode_boot.sh
+          htest/sbi_smode_boot.sh /tmp/rvcore_sbi_smode
