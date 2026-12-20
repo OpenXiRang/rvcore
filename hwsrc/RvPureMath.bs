@@ -1,0 +1,22 @@
+package RvPureMath(
+  nanBox32,
+  gf2Mul8,
+  rvZktLatencyOk
+) where
+
+-- IEEE-754 NaN-box a 32-bit single-precision value into a 64-bit FP register.
+nanBox32 :: Bit 32 -> Bit 64
+nanBox32 f32 = 32'hFFFF_FFFF ++ f32
+
+-- Carry-less GF(2) byte multiply for Zbkc / AES mix helpers.
+gf2Mul8 :: Bit 8 -> Bit 8 -> Bit 16
+gf2Mul8 a b =
+  let step :: Integer -> Bit 16 -> Bit 16
+      step i acc =
+        let ai :: Bit 16 = zeroExtend a
+        in if ((b >> fromInteger i) & 1) == 1 then acc ^ (ai << fromInteger i) else acc
+  in step 7 (step 6 (step 5 (step 4 (step 3 (step 2 (step 1 (step 0 0)))))))
+
+-- Constant-time invariant predicate: secret-tagged ops must execute in fixed cycles.
+rvZktLatencyOk :: Bool -> Bit 8 -> Bit 8 -> Bool
+rvZktLatencyOk zktActive actualCyc fixedCyc = (not zktActive) || (actualCyc == fixedCyc)
