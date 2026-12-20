@@ -1,7 +1,30 @@
 package rvcore.cfg
 
+/// RocketChip-class orthogonal area/IPC tier (Strategy + Factory).
+sealed trait CoreTier
+object CoreTier {
+  case object Tiny   extends CoreTier
+  case object Little extends CoreTier
+  case object Medium extends CoreTier
+  case object Big    extends CoreTier
+  case object Huge   extends CoreTier
+}
+
+/// Pluggable multiply/divide execution strategy.
+sealed trait MulDivMode
+object MulDivMode {
+  case object IterativeArea  extends MulDivMode
+  case object Radix4Balanced extends MulDivMode
+  case object PipelinedFast  extends MulDivMode
+  case object ConstantTimeSec extends MulDivMode
+}
+
 /// Full 2026-12-20 ratified RISC-V extension switches and profile presets.
 case class RvConfig(
+  tier: CoreTier = CoreTier.Big,
+  targetMhz: Int = 150,
+  pipeStages: Int = 5,
+  mulDivMode: MulDivMode = MulDivMode.ConstantTimeSec,
   xlen: Int = 64,
   issueWidth: Int = 2,
   l1dWays: Int = 4,
@@ -120,15 +143,43 @@ case class RvConfig(
   require(!(extZcf && xlen != 32), "Zcf requires XLEN=32")
   require(!(extZcd && extZcmp), "Zcd conflicts with Zcmp/Zcmt encodings")
   require(roccSlots >= 0 && roccSlots <= 3, s"roccSlots=$roccSlots must be in 0..3")
+  require(targetMhz >= 50 && targetMhz <= 3400, s"targetMhz=$targetMhz out of range [50, 3400]")
+  require(pipeStages >= 3 && pipeStages <= 12, s"pipeStages=$pipeStages out of range [3, 12]")
+  require(!(tier == CoreTier.Tiny && issueWidth > 1), "Tiny tier must be single-issue")
+  require(!(targetMhz > 200 && pipeStages < 6), s"targetMhz=$targetMhz requires pipeStages >= 6")
+  require(!(zktStrict && extZkt && mulDivMode != MulDivMode.ConstantTimeSec), "zktStrict requires ConstantTimeSec divider")
+}
+
+/// Endo-monoid configuration combinator (Diplomacy/Cake-inspired transform composition).
+final case class RvTransform(applyFn: RvConfig => RvConfig) {
+  def apply(c: RvConfig): RvConfig = applyFn(c)
+  def ++(next: RvTransform): RvTransform = RvTransform(c => next.applyFn(applyFn(c)))
 }
 
 object RvConfig {
+  def WithTier(t: CoreTier): RvTransform = RvTransform { c =>
+    t match {
+      case CoreTier.Tiny   => rvi20u32.copy(targetMhz = c.targetMhz, pipeStages = math.max(3, c.pipeStages))
+      case CoreTier.Little => c.copy(tier = CoreTier.Little, xlen = 32, issueWidth = 1, l1dWays = 2, mshrs = 1, mmuMode = "sv32", extV = false, extD = false, extH = false, extZicfiss = false, extZicfilp = false, pipeStages = math.max(4, c.pipeStages))
+      case CoreTier.Medium => c.copy(tier = CoreTier.Medium, xlen = 64, issueWidth = 2, l1dWays = 4, mshrs = 2, mmuMode = "sv39", extV = false, pipeStages = math.max(5, c.pipeStages))
+      case CoreTier.Big    => rva23s64.copy(targetMhz = c.targetMhz, pipeStages = math.max(5, c.pipeStages))
+      case CoreTier.Huge   => rvb231s64.copy(targetMhz = c.targetMhz, pipeStages = math.max(7, c.pipeStages))
+    }
+  }
+  def WithTargetMhz(mhz: Int): RvTransform = RvTransform { c =>
+    val stages = if (mhz <= 100) 4 else if (mhz <= 200) 5 else if (mhz <= 1000) 7 else 10
+    c.copy(targetMhz = mhz, pipeStages = math.max(c.pipeStages, stages))
+  }
+  def WithConstantTime(strict: Boolean): RvTransform = RvTransform { c =>
+    c.copy(extZkt = strict, zktStrict = strict, mulDivMode = if (strict) MulDivMode.ConstantTimeSec else MulDivMode.Radix4Balanced)
+  }
   def rvi20u32: RvConfig = RvConfig(
+    tier = CoreTier.Tiny, targetMhz = 100, pipeStages = 3, mulDivMode = MulDivMode.IterativeArea,
     xlen = 32, issueWidth = 1, mmuMode = "bare",
     extM = false, extZmmul = false, extZaamo = false, extZalrsc = false, extZacas = false,
     extZabha = false, extZalasr = false, extF = false, extD = false, extV = false, extS = false, extH = false,
     extZicfiss = false, extZicfilp = false, extZkt = false, zktStrict = false
   )
-  def rva23s64: RvConfig = RvConfig(xlen = 64, issueWidth = 2, mmuMode = "sv39", extV = true, extZicfiss = true, extZicfilp = true)
-  def rvb231s64: RvConfig = RvConfig(xlen = 64, issueWidth = 2, mmuMode = "sv48", extSspmp = true, extZiccid = true, extZalasr = true)
+  def rva23s64: RvConfig = RvConfig(tier = CoreTier.Big, targetMhz = 150, pipeStages = 5, xlen = 64, issueWidth = 2, mmuMode = "sv39", extV = true, extZicfiss = true, extZicfilp = true)
+  def rvb231s64: RvConfig = RvConfig(tier = CoreTier.Huge, targetMhz = 1000, pipeStages = 8, l1dWays = 4, mshrs = 4, vlen = 256, xlen = 64, issueWidth = 2, mmuMode = "sv48", extSspmp = true, extZiccid = true, extZalasr = true)
 }
