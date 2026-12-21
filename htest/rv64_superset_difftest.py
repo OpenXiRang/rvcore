@@ -2,6 +2,7 @@
 """Differential verification of SpinalHDL RvIsaPipeline RTL against Spike."""
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -9,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RTL = ROOT / "rtl" / "RvIsaPipeline.sv"
-SPIKE = Path("/home/heke/tools/spike/bin/spike")
+SPIKE = Path(shutil.which("spike") or str(Path.home() / "tools/spike/bin/spike"))
 GCC = "riscv64-unknown-elf-gcc"
 OBJCOPY = "riscv64-unknown-elf-objcopy"
 
