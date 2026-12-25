@@ -24,10 +24,10 @@ for p in xrabi xrmath xrchan xrtrust; do
 done
 ln -s "$ROOT" "$WS/rvcore"
 
-if [ -x /home/heke/xr/xirang/.venv/bin/python ]; then
-  /home/heke/xr/xirang/.venv/bin/python -m xirang.cli -p "$WS" gen rvcore -o "$OUT" >/dev/null
-elif command -v xirang >/dev/null 2>&1; then
+if command -v xirang >/dev/null 2>&1; then
   xirang -p "$WS" gen rvcore -o "$OUT" >/dev/null
+elif [ -x "$HOME/xr/xirang/.venv/bin/python" ]; then
+  "$HOME/xr/xirang/.venv/bin/python" -m xirang.cli -p "$WS" gen rvcore -o "$OUT" >/dev/null
 else
   "${XR_PY:-python3}" -m xirang.cli -p "$WS" gen rvcore -o "$OUT" >/dev/null
 fi

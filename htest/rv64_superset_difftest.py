@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Differential verification of SpinalHDL RvIsaPipeline RTL against Spike."""
 import os
 import re
@@ -206,7 +206,7 @@ def main() -> int:
         ], check=True)
 
         env = os.environ.copy()
-        env["PATH"] = f"/home/heke/tools/oss-cad-suite/bin:/home/heke/tools/verilator-5.050/bin:{env['PATH']}"
+        env["PATH"] = ":".join([str(Path.home() / p) for p in ("tools/oss-cad-suite/bin", "tools/verilator-5.050/bin") if (Path.home() / p).is_dir()] + [env['PATH']])
         subprocess.run([
             "verilator", "--cc", "--exe", "--build", "-j", "4", "-Wno-fatal",
             "--Mdir", str(t / "obj"), str(RTL), str(t / "tb.cpp"),
