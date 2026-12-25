@@ -25,14 +25,15 @@ class RasSecdedWatchdog(cfg: RvConfig) extends Component {
   )
 
   def calcP(d: Bits): Bits = {
-    val bits = (0 until 7).map { row =>
+    val out = Bits(7 bits)
+    for (row <- 0 until 7) {
       var p = False
       for (col <- 0 until 32) {
         if (((hCols(col) >> row) & 1) == 1) p = p ^ d(col)
       }
-      p
+      out(row) := p
     }
-    Cat(bits.reverse)
+    out
   }
 
   val encoded = (calcP(io.encData) ## io.encData) ^ io.errInject

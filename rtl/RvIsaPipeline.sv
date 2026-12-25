@@ -1,6 +1,6 @@
 // Generator : SpinalHDL v1.15.1    git head : 29acb00d94a438b959655fc7db981ac734c2d27c
 // Component : RvIsaPipeline
-// Git hash  : 59c5367c93bbd0c9fa15a4baa018a3b56deea020
+// Git hash  : 307b5c1b245c22b0293f8580ac4ad8b07d495f20
 
 `timescale 1ns/1ps
 
@@ -33,78 +33,229 @@ module RvIsaPipeline (
 
   reg        [63:0]   _zz_rs1V;
   reg        [63:0]   _zz_rs2V;
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_immI;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [11:0]   _zz_immI_1;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_immS;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [11:0]   _zz_immS_1;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_immB;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [12:0]   _zz_immB_1;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_immU;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [31:0]   _zz_immU_1;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_immJ;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [20:0]   _zz_immJ_1;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_wbData_14;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_wbData_15;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_wbData_16;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_nextPc;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [7:0]    _zz__zz_wbData_1;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_2;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [15:0]   _zz__zz_wbData_3;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_4;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [31:0]   _zz__zz_wbData_5;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_6;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [7:0]    _zz__zz_wbData_7;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_8;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [15:0]   _zz__zz_wbData_9;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_10;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [31:0]   _zz__zz_wbData_11;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_2_1;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_2_2;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_2_3;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [0:0]    _zz__zz_wbData_2_4;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_2_5;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_2_6;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [0:0]    _zz__zz_wbData_2_7;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_2_8;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_2_9;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [31:0]   _zz__zz_wbData_5_1;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [31:0]   _zz__zz_wbData_5_2;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [31:0]   _zz__zz_wbData_5_3;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_wbData_17;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [31:0]   _zz_wbData_18;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_6_1;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [127:0]  _zz__zz_wbData_6_2;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_6_3;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_6_4;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_6_5;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_6_6;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_6_7;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [127:0]  _zz__zz_wbData_6_8;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_wbData_19;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_wbData_20;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_8_1;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_8_2;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_8_3;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_8_4;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [0:0]    _zz__zz_wbData_8_5;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_8_6;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [0:0]    _zz__zz_wbData_8_7;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_8_8;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_8_9;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_wbData_11_1;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [31:0]   _zz__zz_wbData_12;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [31:0]   _zz__zz_wbData_12_1;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [31:0]   _zz__zz_wbData_12_2;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [31:0]   _zz__zz_wbData_12_3;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [31:0]   _zz__zz_wbData_12_4;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_wbData_21;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [31:0]   _zz_wbData_22;
+/* verilator lint_on UNUSEDSIGNAL */
   reg        [63:0]   _zz_dWr;
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_dWdat;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [0:0]    _zz_priv;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
+  wire       [63:0]   _zz__zz_wbData_13;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
+  wire       [63:0]   _zz__zz_wbData_13_1;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
+  wire       [0:0]    _zz__zz_wbData_13_2;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz__zz_mtvec;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [4:0]    _zz__zz_mtvec_1;
+/* verilator lint_on UNUSEDSIGNAL */
   reg        [63:0]   pc;
   reg        [63:0]   regs_0;
   reg        [63:0]   regs_1;
@@ -185,44 +336,61 @@ module RvIsaPipeline (
   reg        [2:0]    roccSlt;
   wire                active;
   wire                when_RvIsaPipeline_l101;
-  wire                when_RvIsaPipeline_l113;
-  reg                 when_RvIsaPipeline_l122;
+  wire                when_RvIsaPipeline_l110;
+  wire                when_RvIsaPipeline_l116;
+  reg                 when_RvIsaPipeline_l125;
   reg        [63:0]   _zz_wbData;
   reg        [7:0]    _zz_dStrb;
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [5:0]    _zz_wbData_1;
+/* verilator lint_on UNUSEDSIGNAL */
   reg        [63:0]   _zz_wbData_2;
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [4:0]    _zz_wbData_3;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [31:0]   _zz_wbData_4;
+/* verilator lint_on UNUSEDSIGNAL */
   reg        [31:0]   _zz_wbData_5;
-  wire                when_RvIsaPipeline_l174;
+  wire                when_RvIsaPipeline_l177;
   reg        [63:0]   _zz_wbData_6;
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [5:0]    _zz_wbData_7;
+/* verilator lint_on UNUSEDSIGNAL */
   reg        [63:0]   _zz_wbData_8;
-  wire                when_RvIsaPipeline_l183;
-  wire                when_RvIsaPipeline_l185;
+  wire                when_RvIsaPipeline_l186;
+  wire                when_RvIsaPipeline_l188;
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [31:0]   _zz_wbData_9;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [31:0]   _zz_wbData_10;
+/* verilator lint_on UNUSEDSIGNAL */
   reg        [31:0]   _zz_wbData_11;
-  wire                when_RvIsaPipeline_l204;
+  wire                when_RvIsaPipeline_l207;
   reg        [31:0]   _zz_wbData_12;
   wire       [4:0]    switch_Misc_l245;
-  wire                when_RvIsaPipeline_l220;
+  wire                when_RvIsaPipeline_l223;
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [31:0]   _zz_1;
+/* verilator lint_on UNUSEDSIGNAL */
   reg        [63:0]   _zz_dWdat;
   wire       [11:0]   switch_Misc_l245_1;
-  wire                when_RvIsaPipeline_l238;
-  wire                when_RvIsaPipeline_l239;
-  wire                when_RvIsaPipeline_l248;
   wire                when_RvIsaPipeline_l241;
-  wire                when_RvIsaPipeline_l243;
-  wire                when_RvIsaPipeline_l245;
-  wire                when_RvIsaPipeline_l247;
+  wire                when_RvIsaPipeline_l242;
+  wire                when_RvIsaPipeline_l251;
+  wire                when_RvIsaPipeline_l244;
+  wire                when_RvIsaPipeline_l246;
+  wire                when_RvIsaPipeline_l248;
+  wire                when_RvIsaPipeline_l250;
   reg        [63:0]   _zz_wbData_13;
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_mtvec;
+/* verilator lint_on UNUSEDSIGNAL */
   wire       [1:0]    switch_Misc_l245_2;
   reg        [63:0]   _zz_mtvec_1;
-  wire                when_RvIsaPipeline_l280;
-  wire                when_RvIsaPipeline_l286;
+  wire                when_RvIsaPipeline_l283;
+  wire                when_RvIsaPipeline_l289;
 
   assign _zz_immI_1 = io_imemRdata[31 : 20];
   assign _zz_immI = {{52{_zz_immI_1[11]}}, _zz_immI_1};
@@ -293,6 +461,9 @@ module RvIsaPipeline (
   assign _zz_wbData_21 = {{32{_zz_wbData_22[31]}}, _zz_wbData_22};
   assign _zz__zz_dWdat = (io_dmemRdata + rs2U);
   assign _zz_priv = mstatus[8];
+  assign _zz__zz_wbData_13 = (_zz__zz_wbData_13_1 <<< 23);
+  assign _zz__zz_wbData_13_2 = elp;
+  assign _zz__zz_wbData_13_1 = {63'd0, _zz__zz_wbData_13_2};
   assign _zz__zz_mtvec_1 = io_imemRdata[19 : 15];
   assign _zz__zz_mtvec = {59'd0, _zz__zz_mtvec_1};
   always @(*) begin
@@ -433,18 +604,18 @@ module RvIsaPipeline (
         nextPc = (_zz_nextPc & (~ 64'h0000000000000001));
       end
       7'h63 : begin
-        if(when_RvIsaPipeline_l122) begin
+        if(when_RvIsaPipeline_l125) begin
           nextPc = (pc + immB);
         end
       end
       7'h73 : begin
-        if(when_RvIsaPipeline_l238) begin
-          if(!when_RvIsaPipeline_l239) begin
-            if(!when_RvIsaPipeline_l241) begin
-              if(when_RvIsaPipeline_l243) begin
+        if(when_RvIsaPipeline_l241) begin
+          if(!when_RvIsaPipeline_l242) begin
+            if(!when_RvIsaPipeline_l244) begin
+              if(when_RvIsaPipeline_l246) begin
                 nextPc = mepc;
               end else begin
-                if(when_RvIsaPipeline_l245) begin
+                if(when_RvIsaPipeline_l248) begin
                   nextPc = sepc;
                 end
               end
@@ -491,7 +662,7 @@ module RvIsaPipeline (
         wbEn = 1'b1;
       end
       7'h73 : begin
-        if(!when_RvIsaPipeline_l238) begin
+        if(!when_RvIsaPipeline_l241) begin
           wbEn = 1'b1;
         end
       end
@@ -525,13 +696,13 @@ module RvIsaPipeline (
         wbData = _zz_wbData_17;
       end
       7'h33 : begin
-        if(when_RvIsaPipeline_l174) begin
+        if(when_RvIsaPipeline_l177) begin
           wbData = _zz_wbData_6;
         end else begin
-          if(when_RvIsaPipeline_l183) begin
+          if(when_RvIsaPipeline_l186) begin
             wbData = _zz_wbData_19;
           end else begin
-            if(when_RvIsaPipeline_l185) begin
+            if(when_RvIsaPipeline_l188) begin
               wbData = ((funct3 == 3'b101) ? ((rs2U == 64'h0) ? 64'h0 : rs1V) : ((rs2U != 64'h0) ? 64'h0 : rs1V));
             end else begin
               wbData = _zz_wbData_8;
@@ -546,7 +717,7 @@ module RvIsaPipeline (
         wbData = io_dmemRdata;
       end
       7'h73 : begin
-        if(!when_RvIsaPipeline_l238) begin
+        if(!when_RvIsaPipeline_l241) begin
           wbData = _zz_wbData_13;
         end
       end
@@ -559,15 +730,15 @@ module RvIsaPipeline (
     trapEn = 1'b0;
     case(opcode)
       7'h73 : begin
-        if(when_RvIsaPipeline_l238) begin
-          if(when_RvIsaPipeline_l239) begin
+        if(when_RvIsaPipeline_l241) begin
+          if(when_RvIsaPipeline_l242) begin
             trapEn = 1'b1;
           end else begin
-            if(!when_RvIsaPipeline_l241) begin
-              if(!when_RvIsaPipeline_l243) begin
-                if(!when_RvIsaPipeline_l245) begin
-                  if(when_RvIsaPipeline_l247) begin
-                    if(when_RvIsaPipeline_l248) begin
+            if(!when_RvIsaPipeline_l244) begin
+              if(!when_RvIsaPipeline_l246) begin
+                if(!when_RvIsaPipeline_l248) begin
+                  if(when_RvIsaPipeline_l250) begin
+                    if(when_RvIsaPipeline_l251) begin
                       trapEn = 1'b1;
                     end
                   end
@@ -586,15 +757,15 @@ module RvIsaPipeline (
     trapCse = 64'h0;
     case(opcode)
       7'h73 : begin
-        if(when_RvIsaPipeline_l238) begin
-          if(when_RvIsaPipeline_l239) begin
+        if(when_RvIsaPipeline_l241) begin
+          if(when_RvIsaPipeline_l242) begin
             trapCse = ((priv == 2'b00) ? 64'h0000000000000008 : ((priv == 2'b01) ? 64'h0000000000000009 : 64'h000000000000000b));
           end else begin
-            if(!when_RvIsaPipeline_l241) begin
-              if(!when_RvIsaPipeline_l243) begin
-                if(!when_RvIsaPipeline_l245) begin
-                  if(when_RvIsaPipeline_l247) begin
-                    if(when_RvIsaPipeline_l248) begin
+            if(!when_RvIsaPipeline_l244) begin
+              if(!when_RvIsaPipeline_l246) begin
+                if(!when_RvIsaPipeline_l248) begin
+                  if(when_RvIsaPipeline_l250) begin
+                    if(when_RvIsaPipeline_l251) begin
                       trapCse = 64'h0000000000000012;
                     end
                   end
@@ -633,7 +804,7 @@ module RvIsaPipeline (
         dWr = 1'b1;
       end
       7'h2f : begin
-        if(when_RvIsaPipeline_l220) begin
+        if(when_RvIsaPipeline_l223) begin
           dWr = (active && (io_dmemRdata == ((rd == 5'h0) ? 64'h0 : _zz_dWr)));
         end else begin
           dWr = active;
@@ -668,7 +839,7 @@ module RvIsaPipeline (
         dWdat = rs2V;
       end
       7'h2f : begin
-        if(when_RvIsaPipeline_l220) begin
+        if(when_RvIsaPipeline_l223) begin
           dWdat = rs2V;
         end else begin
           dWdat = _zz_dWdat;
@@ -697,9 +868,9 @@ module RvIsaPipeline (
     doHalt = 1'b0;
     case(opcode)
       7'h73 : begin
-        if(when_RvIsaPipeline_l238) begin
-          if(!when_RvIsaPipeline_l239) begin
-            if(when_RvIsaPipeline_l241) begin
+        if(when_RvIsaPipeline_l241) begin
+          if(!when_RvIsaPipeline_l242) begin
+            if(when_RvIsaPipeline_l244) begin
               doHalt = 1'b1;
             end
           end
@@ -746,29 +917,30 @@ module RvIsaPipeline (
 
   assign active = ((io_runEn && booted) && (! halted));
   assign when_RvIsaPipeline_l101 = ((! booted) && io_runEn);
-  assign when_RvIsaPipeline_l113 = ((1'b1 && (rs1 != 5'h01)) && (rs1 != 5'h05));
+  assign when_RvIsaPipeline_l110 = ((active && elp) && (rd == 5'h0));
+  assign when_RvIsaPipeline_l116 = ((1'b1 && (rs1 != 5'h01)) && (rs1 != 5'h05));
   always @(*) begin
     case(funct3)
       3'b000 : begin
-        when_RvIsaPipeline_l122 = (rs1U == rs2U);
+        when_RvIsaPipeline_l125 = (rs1U == rs2U);
       end
       3'b001 : begin
-        when_RvIsaPipeline_l122 = (rs1U != rs2U);
+        when_RvIsaPipeline_l125 = (rs1U != rs2U);
       end
       3'b100 : begin
-        when_RvIsaPipeline_l122 = ($signed(rs1S) < $signed(rs2S));
+        when_RvIsaPipeline_l125 = ($signed(rs1S) < $signed(rs2S));
       end
       3'b101 : begin
-        when_RvIsaPipeline_l122 = ($signed(rs2S) <= $signed(rs1S));
+        when_RvIsaPipeline_l125 = ($signed(rs2S) <= $signed(rs1S));
       end
       3'b110 : begin
-        when_RvIsaPipeline_l122 = (rs1U < rs2U);
+        when_RvIsaPipeline_l125 = (rs1U < rs2U);
       end
       3'b111 : begin
-        when_RvIsaPipeline_l122 = (rs2U <= rs1U);
+        when_RvIsaPipeline_l125 = (rs2U <= rs1U);
       end
       default : begin
-        when_RvIsaPipeline_l122 = 1'b0;
+        when_RvIsaPipeline_l125 = 1'b0;
       end
     endcase
   end
@@ -868,7 +1040,7 @@ module RvIsaPipeline (
     endcase
   end
 
-  assign when_RvIsaPipeline_l174 = ((funct7 == 7'h01) && 1'b1);
+  assign when_RvIsaPipeline_l177 = ((funct7 == 7'h01) && 1'b1);
   always @(*) begin
     case(funct3)
       3'b000 : begin
@@ -922,13 +1094,13 @@ module RvIsaPipeline (
     endcase
   end
 
-  assign when_RvIsaPipeline_l183 = (((funct7 == 7'h10) && 1'b1) && (funct3 == 3'b010));
-  assign when_RvIsaPipeline_l185 = ((funct7 == 7'h07) && 1'b1);
+  assign when_RvIsaPipeline_l186 = (((funct7 == 7'h10) && 1'b1) && (funct3 == 3'b010));
+  assign when_RvIsaPipeline_l188 = ((funct7 == 7'h07) && 1'b1);
   assign _zz_wbData_9 = rs1U[31 : 0];
   assign _zz_wbData_10 = rs2U[31 : 0];
-  assign when_RvIsaPipeline_l204 = ((funct7 == 7'h01) && 1'b1);
+  assign when_RvIsaPipeline_l207 = ((funct7 == 7'h01) && 1'b1);
   always @(*) begin
-    if(when_RvIsaPipeline_l204) begin
+    if(when_RvIsaPipeline_l207) begin
       _zz_wbData_11 = _zz__zz_wbData_11_1[31 : 0];
     end else begin
       _zz_wbData_11 = _zz_wbData_12;
@@ -953,7 +1125,7 @@ module RvIsaPipeline (
   end
 
   assign switch_Misc_l245 = io_imemRdata[31 : 27];
-  assign when_RvIsaPipeline_l220 = ((switch_Misc_l245 == 5'h05) && 1'b1);
+  assign when_RvIsaPipeline_l223 = ((switch_Misc_l245 == 5'h05) && 1'b1);
   assign _zz_1 = ({31'd0,1'b1} <<< rd);
   always @(*) begin
     case(switch_Misc_l245)
@@ -979,13 +1151,13 @@ module RvIsaPipeline (
   end
 
   assign switch_Misc_l245_1 = io_imemRdata[31 : 20];
-  assign when_RvIsaPipeline_l238 = (funct3 == 3'b000);
-  assign when_RvIsaPipeline_l239 = (io_imemRdata[31 : 20] == 12'h0);
-  assign when_RvIsaPipeline_l248 = (io_dmemRdata != rs1V);
-  assign when_RvIsaPipeline_l241 = (io_imemRdata[31 : 20] == 12'h001);
-  assign when_RvIsaPipeline_l243 = (io_imemRdata[31 : 20] == 12'h302);
-  assign when_RvIsaPipeline_l245 = (io_imemRdata[31 : 20] == 12'h102);
-  assign when_RvIsaPipeline_l247 = ((io_imemRdata[31 : 20] == 12'hce1) && 1'b1);
+  assign when_RvIsaPipeline_l241 = (funct3 == 3'b000);
+  assign when_RvIsaPipeline_l242 = (io_imemRdata[31 : 20] == 12'h0);
+  assign when_RvIsaPipeline_l251 = (io_dmemRdata != rs1V);
+  assign when_RvIsaPipeline_l244 = (io_imemRdata[31 : 20] == 12'h001);
+  assign when_RvIsaPipeline_l246 = (io_imemRdata[31 : 20] == 12'h302);
+  assign when_RvIsaPipeline_l248 = (io_imemRdata[31 : 20] == 12'h102);
+  assign when_RvIsaPipeline_l250 = ((io_imemRdata[31 : 20] == 12'hce1) && 1'b1);
   always @(*) begin
     case(switch_Misc_l245_1)
       12'h105 : begin
@@ -1001,7 +1173,7 @@ module RvIsaPipeline (
         _zz_wbData_13 = satp;
       end
       12'h300 : begin
-        _zz_wbData_13 = mstatus;
+        _zz_wbData_13 = (mstatus | _zz__zz_wbData_13);
       end
       12'h302 : begin
         _zz_wbData_13 = medeleg;
@@ -1046,8 +1218,8 @@ module RvIsaPipeline (
     endcase
   end
 
-  assign when_RvIsaPipeline_l280 = ((priv <= 2'b01) && medeleg[trapCse[5 : 0]]);
-  assign when_RvIsaPipeline_l286 = (wbEn && (rd != 5'h0));
+  assign when_RvIsaPipeline_l283 = ((priv <= 2'b01) && medeleg[trapCse[5 : 0]]);
+  assign when_RvIsaPipeline_l289 = (wbEn && (rd != 5'h0));
   assign io_imemAddr = pc;
   assign io_dmemValid = dVal;
   assign io_dmemWrite = dWr;
@@ -1122,22 +1294,27 @@ module RvIsaPipeline (
         booted <= 1'b1;
       end
       case(opcode)
+        7'h17 : begin
+          if(when_RvIsaPipeline_l110) begin
+            elp <= 1'b0;
+          end
+        end
         7'h67 : begin
-          if(when_RvIsaPipeline_l113) begin
+          if(when_RvIsaPipeline_l116) begin
             elp <= 1'b1;
           end
         end
         7'h73 : begin
-          if(when_RvIsaPipeline_l238) begin
-            if(!when_RvIsaPipeline_l239) begin
-              if(!when_RvIsaPipeline_l241) begin
-                if(when_RvIsaPipeline_l243) begin
+          if(when_RvIsaPipeline_l241) begin
+            if(!when_RvIsaPipeline_l242) begin
+              if(!when_RvIsaPipeline_l244) begin
+                if(when_RvIsaPipeline_l246) begin
                   priv <= mstatus[12 : 11];
                 end else begin
-                  if(when_RvIsaPipeline_l245) begin
+                  if(when_RvIsaPipeline_l248) begin
                     priv <= {1'd0, _zz_priv};
                   end else begin
-                    if(when_RvIsaPipeline_l247) begin
+                    if(when_RvIsaPipeline_l250) begin
                       if(active) begin
                         ssp <= (ssp + 64'h0000000000000008);
                       end
@@ -1190,7 +1367,7 @@ module RvIsaPipeline (
       endcase
       if(active) begin
         if(trapEn) begin
-          if(when_RvIsaPipeline_l280) begin
+          if(when_RvIsaPipeline_l283) begin
             sepc <= pc;
             scause <= trapCse;
             pc <= stvec;
@@ -1206,7 +1383,7 @@ module RvIsaPipeline (
             halted <= 1'b1;
           end else begin
             pc <= nextPc;
-            if(when_RvIsaPipeline_l286) begin
+            if(when_RvIsaPipeline_l289) begin
               if(_zz_1[0]) begin
                 regs_0 <= wbData;
               end

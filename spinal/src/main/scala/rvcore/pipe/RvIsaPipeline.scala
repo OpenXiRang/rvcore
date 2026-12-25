@@ -92,7 +92,7 @@ class RvIsaPipeline(cfg: RvConfig = RvConfig.rva23s64) extends Component {
 
   def readCsr(addr: Bits): Bits = addr.mux(
     0x105 -> stvec, 0x141 -> sepc, 0x142 -> scause, 0x180 -> satp,
-    0x300 -> mstatus, 0x302 -> medeleg, 0x305 -> mtvec, 0x340 -> mscratch,
+    0x300 -> (mstatus | (elp.asBits.resize(w) |<< 23)), 0x302 -> medeleg, 0x305 -> mtvec, 0x340 -> mscratch,
     0x341 -> mepc, 0x342 -> mcause, 0x011 -> ssp.asBits,
     default -> B(0, w bits)
   )
@@ -105,7 +105,10 @@ class RvIsaPipeline(cfg: RvConfig = RvConfig.rva23s64) extends Component {
 
   switch(opcode) {
     is(0x37) { wbEn := True; wbData := immU }                              // LUI
-    is(0x17) { wbEn := True; wbData := (pc + immU.asUInt).asBits }          // AUIPC
+    is(0x17) {                                                               // AUIPC / Zicfilp LPAD
+      wbEn := True; wbData := (pc + immU.asUInt).asBits
+      when(active && elp && rd === 0) { elp := False }
+    }
     is(0x6F) { wbEn := True; wbData := (pc + 4).asBits; nextPc := pc + immJ.asUInt } // JAL
     is(0x67) {                                                               // JALR
       wbEn := True; wbData := (pc + 4).asBits

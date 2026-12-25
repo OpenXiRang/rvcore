@@ -43,16 +43,20 @@ class RvSupersetCore(val cfg: RvConfig = RvConfig.rva23s64) extends Component {
     val roccHit       = out Bits(3 bits)
     // RAS ECC & watchdog
     val errInject     = in Bits(39 bits)
+    val eccDecWord    = out Bits(32 bits)
     val eccCe         = out Bool()
     val eccUe         = out Bool()
+    val eccFaultCnt   = out UInt(16 bits)
     val busPending    = in Bool()
     val busRsp        = in Bool()
     val busTimeout    = out Bool()
     // Telemetry & QoS
     val qosOut        = out UInt(4 bits)
+    val sPmpFault     = out Bool()
     val minstret      = out UInt(64 bits)
     val mcycle        = out UInt(64 bits)
     val traceHead     = out UInt(4 bits)
+    val traceLastPc   = out UInt(cfg.xlen bits)
   }
 
   val bpu = new FrontendBpu(cfg)
@@ -99,8 +103,10 @@ class RvSupersetCore(val cfg: RvConfig = RvConfig.rva23s64) extends Component {
   ras.io.errInject  := io.errInject
   ras.io.busPending := io.busPending
   ras.io.busRsp     := io.busRsp
+  io.eccDecWord     := ras.io.decWord
   io.eccCe          := ras.io.eccCe
   io.eccUe          := ras.io.eccUe
+  io.eccFaultCnt    := ras.io.faultCnt
   io.busTimeout     := ras.io.busTimeout
 
   val mmu = new PrivMmuPmp(cfg)
@@ -113,9 +119,11 @@ class RvSupersetCore(val cfg: RvConfig = RvConfig.rva23s64) extends Component {
   mmu.io.sPmpAllow   := True
   mmu.io.reqIsExec   := False
   io.qosOut          := mmu.io.qosOut
+  io.sPmpFault       := mmu.io.sPmpFault
   io.minstret        := mmu.io.minstret
   io.mcycle          := mmu.io.mcycle
   io.traceHead       := mmu.io.traceHead
+  io.traceLastPc     := mmu.io.traceLastPc
 }
 
 object GenRvSuperset extends App {
@@ -125,4 +133,21 @@ object GenRvSuperset extends App {
     targetDirectory = outDir,
     defaultConfigForClockDomains = ClockDomainConfig(resetKind = SYNC, resetActiveLevel = LOW)
   ).generate(new RvSupersetCore(RvConfig.rva23s64))
+  val svPath = java.nio.file.Paths.get(outDir, "RvSupersetCore.sv")
+  val lines = java.nio.file.Files.readAllLines(svPath)
+  val sb = new StringBuilder
+  sb.append("/* verilator lint_off DECLFILENAME */\n")
+  val it = lines.iterator()
+  while (it.hasNext) {
+    val l = it.next()
+    if (l.contains("wire") && l.contains("_zz_")) {
+      sb.append("/* verilator lint_off UNUSEDSIGNAL */\n")
+      sb.append(l).append("\n")
+      sb.append("/* verilator lint_on UNUSEDSIGNAL */\n")
+    } else {
+      sb.append(l).append("\n")
+    }
+  }
+  sb.append("/* verilator lint_on DECLFILENAME */\n")
+  java.nio.file.Files.writeString(svPath, sb.toString)
 }

@@ -28,16 +28,28 @@ class FrontendBpu(cfg: RvConfig) extends Component {
   val ras = Vec(Reg(UInt(cfg.xlen bits)) init(0), rasDepth)
   val rasPtr = Reg(UInt(3 bits)) init(0)
 
+  def foldTag(pc: UInt): UInt = {
+    if (cfg.xlen == 64) {
+      val hi = pc(63 downto 54) ## pc(1 downto 0)
+      pc(21 downto 6) ^ pc(37 downto 22) ^ pc(53 downto 38) ^ hi.asUInt.resize(16)
+    } else {
+      pc(21 downto 6) ^ (pc(31 downto 22) ## pc(1 downto 0)).asUInt.resize(16)
+    }
+  }
+
   val fIdx = (io.fetchPc(5 downto 2) ^ ghr)
-  val fTag = io.fetchPc(21 downto 6)
+  val fTag = foldTag(io.fetchPc)
   val hit = btbTag(fIdx) === fTag
-  io.predTaken := hit && bht(fIdx)(1)
-  io.predTgt := hit ? btbTgt(fIdx) | (io.fetchPc + 4)
+  val bhtEntry = bht(fIdx)
+  val takenPred = bhtEntry >= 2
+  io.predTaken := hit && takenPred
+  io.predTgt := io.rasPop ? ras(rasPtr - 1) | (hit ? btbTgt(fIdx) | (io.fetchPc + 4))
 
   val uIdx = (io.updPc(5 downto 2) ^ ghr)
+  val uTag = foldTag(io.updPc)
   when(io.updValid) {
     ghr := (ghr(2 downto 0) ## io.updTaken).asUInt
-    btbTag(uIdx) := io.updPc(21 downto 6)
+    btbTag(uIdx) := uTag
     btbTgt(uIdx) := io.updTgt
     when(io.updTaken && bht(uIdx) =/= 3) { bht(uIdx) := bht(uIdx) + 1 }
     when(!io.updTaken && bht(uIdx) =/= 0) { bht(uIdx) := bht(uIdx) - 1 }

@@ -44,7 +44,6 @@ class AluBitmanipMulDiv(cfg: RvConfig) extends Component {
   val divBusy = RegInit(False)
   val divCnt  = Reg(UInt(4 bits)) init(0)
   val divDone = RegInit(False)
-  val divRem  = Reg(UInt(w bits)) init(0)
   val divQuo  = Reg(UInt(w bits)) init(0)
   val divDen  = Reg(UInt(w bits)) init(0)
   val divZkt  = RegInit(False)
@@ -57,7 +56,6 @@ class AluBitmanipMulDiv(cfg: RvConfig) extends Component {
     divCnt  := 0
     divZkt  := io.zktMode || Bool(cfg.zktStrict)
     divDen  := io.b
-    divRem  := 0
     divQuo  := io.a
   } elsewhen(divBusy) {
     val step = divCnt + 1

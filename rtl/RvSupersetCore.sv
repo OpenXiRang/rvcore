@@ -1,6 +1,7 @@
+/* verilator lint_off DECLFILENAME */
 // Generator : SpinalHDL v1.15.1    git head : 29acb00d94a438b959655fc7db981ac734c2d27c
 // Component : RvSupersetCore
-// Git hash  : d51d188130434954df08a9f3c69674693880733a
+// Git hash  : 307b5c1b245c22b0293f8580ac4ad8b07d495f20
 
 `timescale 1ns/1ps
 
@@ -34,15 +35,19 @@ module RvSupersetCore (
   input  wire [6:0]    io_custOpcode,
   output wire [2:0]    io_roccHit,
   input  wire [38:0]   io_errInject,
+  output wire [31:0]   io_eccDecWord,
   output wire          io_eccCe,
   output wire          io_eccUe,
+  output wire [15:0]   io_eccFaultCnt,
   input  wire          io_busPending,
   input  wire          io_busRsp,
   output wire          io_busTimeout,
   output wire [3:0]    io_qosOut,
+  output wire          io_sPmpFault,
   output wire [63:0]   io_minstret,
   output wire [63:0]   io_mcycle,
   output wire [3:0]    io_traceHead,
+  output wire [63:0]   io_traceLastPc,
   input  wire          clk,
   input  wire          resetn
 );
@@ -158,14 +163,18 @@ module RvSupersetCore (
   assign io_ptrMasked = cfi_io_ptrMasked;
   assign io_roccHit = cfi_io_roccHit;
   assign ras_io_encData = io_exA[31 : 0];
+  assign io_eccDecWord = ras_io_decWord;
   assign io_eccCe = ras_io_eccCe;
   assign io_eccUe = ras_io_eccUe;
+  assign io_eccFaultCnt = ras_io_faultCnt;
   assign io_busTimeout = ras_io_busTimeout;
   assign mmu_io_qosVal = io_exB[3 : 0];
   assign io_qosOut = mmu_io_qosOut;
+  assign io_sPmpFault = mmu_io_sPmpFault;
   assign io_minstret = mmu_io_minstret;
   assign io_mcycle = mmu_io_mcycle;
   assign io_traceHead = mmu_io_traceHead;
+  assign io_traceLastPc = mmu_io_traceLastPc;
 
 endmodule
 
@@ -189,7 +198,9 @@ module PrivMmuPmp (
 );
 
   reg        [63:0]   _zz_io_traceLastPc;
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [3:0]    _zz_io_traceLastPc_1;
+/* verilator lint_on UNUSEDSIGNAL */
   reg        [3:0]    qosR;
   reg        [63:0]   cycR;
   reg        [63:0]   insR;
@@ -211,7 +222,9 @@ module PrivMmuPmp (
   reg        [63:0]   trBuf_15;
   reg        [3:0]    trPtr;
   wire                when_PrivMmuPmp_l42;
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [15:0]   _zz_1;
+/* verilator lint_on UNUSEDSIGNAL */
 
   assign _zz_io_traceLastPc_1 = (trPtr - 4'b0001);
   always @(*) begin
@@ -344,139 +357,23 @@ module RasSecdedWatchdog (
   input  wire          resetn
 );
 
-  wire                _zz_encoded;
-  wire                _zz_encoded_1;
-  wire                _zz_encoded_2;
-  wire                _zz_encoded_3;
-  wire                _zz_encoded_4;
-  wire                _zz_encoded_5;
-  wire                _zz_encoded_6;
-  wire                _zz_encoded_7;
-  wire                _zz_encoded_8;
-  wire                _zz_encoded_9;
-  wire                _zz_encoded_10;
-  wire                _zz_encoded_11;
-  wire                _zz_encoded_12;
-  wire                _zz_encoded_13;
-  wire                _zz_encoded_14;
-  wire                _zz_encoded_15;
-  wire                _zz_encoded_16;
-  wire                _zz_encoded_17;
-  wire                _zz_encoded_18;
-  wire                _zz_encoded_19;
-  wire                _zz_encoded_20;
-  wire                _zz_encoded_21;
-  wire                _zz_encoded_22;
-  wire                _zz_encoded_23;
-  wire                _zz_encoded_24;
-  wire                _zz_encoded_25;
-  wire                _zz_encoded_26;
-  wire                _zz_encoded_27;
-  wire                _zz_encoded_28;
-  wire                _zz_encoded_29;
-  wire                _zz_encoded_30;
-  wire                _zz_encoded_31;
-  wire                _zz_encoded_32;
-  wire                _zz_encoded_33;
-  wire                _zz_encoded_34;
-  wire                _zz_encoded_35;
-  wire                _zz_encoded_36;
-  wire                _zz_encoded_37;
-  wire                _zz_encoded_38;
-  wire       [0:0]    _zz_encoded_39;
-  wire                _zz_encoded_40;
-  wire                _zz_encoded_41;
-  wire                _zz_encoded_42;
-  wire                _zz_encoded_43;
-  wire                _zz_encoded_44;
-  wire                _zz_encoded_45;
-  wire                _zz_encoded_46;
-  wire                _zz_encoded_47;
-  wire       [1:0]    _zz_encoded_48;
-  wire                _zz_encoded_49;
-  wire                _zz_encoded_50;
-  wire                _zz_encoded_51;
-  wire                _zz_encoded_52;
-  wire                _zz_encoded_53;
-  wire                _zz_encoded_54;
-  wire                _zz_encoded_55;
-  wire                _zz_encoded_56;
-  wire                _zz_encoded_57;
-  wire                _zz_encoded_58;
-  wire                _zz_encoded_59;
-  wire                _zz_encoded_60;
-  wire                _zz_encoded_61;
-  wire                _zz_encoded_62;
-  wire                _zz_encoded_63;
-  wire                _zz_encoded_64;
-  wire                _zz_syn;
-  wire                _zz_syn_1;
-  wire                _zz_syn_2;
-  wire                _zz_syn_3;
-  wire                _zz_syn_4;
-  wire                _zz_syn_5;
-  wire                _zz_syn_6;
-  wire                _zz_syn_7;
-  wire                _zz_syn_8;
-  wire                _zz_syn_9;
-  wire                _zz_syn_10;
-  wire                _zz_syn_11;
-  wire                _zz_syn_12;
-  wire                _zz_syn_13;
-  wire                _zz_syn_14;
-  wire                _zz_syn_15;
-  wire                _zz_syn_16;
-  wire                _zz_syn_17;
-  wire                _zz_syn_18;
-  wire                _zz_syn_19;
-  wire                _zz_syn_20;
-  wire                _zz_syn_21;
-  wire                _zz_syn_22;
-  wire                _zz_syn_23;
-  wire                _zz_syn_24;
-  wire                _zz_syn_25;
-  wire                _zz_syn_26;
-  wire                _zz_syn_27;
-  wire                _zz_syn_28;
-  wire                _zz_syn_29;
-  wire                _zz_syn_30;
-  wire                _zz_syn_31;
-  wire                _zz_syn_32;
-  wire                _zz_syn_33;
-  wire                _zz_syn_34;
-  wire                _zz_syn_35;
-  wire                _zz_syn_36;
-  wire                _zz_syn_37;
-  wire                _zz_syn_38;
-  wire       [0:0]    _zz_syn_39;
-  wire                _zz_syn_40;
-  wire                _zz_syn_41;
-  wire                _zz_syn_42;
-  wire                _zz_syn_43;
-  wire                _zz_syn_44;
-  wire                _zz_syn_45;
-  wire                _zz_syn_46;
-  wire                _zz_syn_47;
-  wire       [1:0]    _zz_syn_48;
-  wire                _zz_syn_49;
-  wire                _zz_syn_50;
-  wire                _zz_syn_51;
-  wire                _zz_syn_52;
-  wire                _zz_syn_53;
-  wire                _zz_syn_54;
-  wire                _zz_syn_55;
-  wire                _zz_syn_56;
-  wire                _zz_syn_57;
-  wire                _zz_syn_58;
-  wire                _zz_syn_59;
-  wire                _zz_syn_60;
-  wire                _zz_syn_61;
-  wire                _zz_syn_62;
-  wire                _zz_syn_63;
-  wire                _zz_syn_64;
+/* verilator lint_off UNUSEDSIGNAL */
+  wire                _zz__zz_encoded;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
+  wire                _zz__zz_encoded_1;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
+  wire                _zz__zz_syn;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
+  wire                _zz__zz_syn_1;
+/* verilator lint_on UNUSEDSIGNAL */
+  reg        [6:0]    _zz_encoded;
   wire       [38:0]   encoded;
   wire       [31:0]   rawD;
   wire       [6:0]    rawP;
+  reg        [6:0]    _zz_syn;
   wire       [6:0]    syn;
   wire                nz;
   wire                oddP;
@@ -486,144 +383,38 @@ module RasSecdedWatchdog (
   reg        [15:0]   wdCnt;
   reg                 wdErr;
   reg        [15:0]   fCnt;
-  wire                when_RasSecdedWatchdog_l60;
   wire                when_RasSecdedWatchdog_l61;
-  wire                when_RasSecdedWatchdog_l72;
+  wire                when_RasSecdedWatchdog_l62;
+  wire                when_RasSecdedWatchdog_l73;
 
-  assign _zz_encoded = (((_zz_encoded_1 ^ _zz_encoded_8) ^ io_encData[20]) ^ io_encData[21]);
-  assign _zz_encoded_9 = io_encData[23];
-  assign _zz_encoded_10 = (((_zz_encoded_11 ^ _zz_encoded_18) ^ io_encData[22]) ^ io_encData[24]);
-  assign _zz_encoded_19 = io_encData[27];
-  assign _zz_encoded_20 = (((_zz_encoded_21 ^ _zz_encoded_28) ^ io_encData[22]) ^ io_encData[25]);
-  assign _zz_encoded_29 = io_encData[28];
-  assign _zz_encoded_30 = (((_zz_encoded_31 ^ _zz_encoded_38) ^ io_encData[25]) ^ io_encData[29]);
-  assign _zz_encoded_39 = ((_zz_encoded_40 ^ _zz_encoded_47) ^ io_encData[29]);
-  assign _zz_encoded_48 = {(_zz_encoded_49 ^ _zz_encoded_56),(_zz_encoded_57 ^ _zz_encoded_64)};
-  assign _zz_encoded_1 = (((_zz_encoded_2 ^ _zz_encoded_7) ^ io_encData[11]) ^ io_encData[13]);
-  assign _zz_encoded_8 = io_encData[16];
-  assign _zz_encoded_11 = (((_zz_encoded_12 ^ _zz_encoded_17) ^ io_encData[14]) ^ io_encData[17]);
-  assign _zz_encoded_18 = io_encData[20];
-  assign _zz_encoded_21 = (((_zz_encoded_22 ^ _zz_encoded_27) ^ io_encData[15]) ^ io_encData[18]);
-  assign _zz_encoded_28 = io_encData[21];
-  assign _zz_encoded_31 = (((_zz_encoded_32 ^ _zz_encoded_37) ^ io_encData[19]) ^ io_encData[23]);
-  assign _zz_encoded_38 = io_encData[24];
-  assign _zz_encoded_40 = (((_zz_encoded_41 ^ _zz_encoded_46) ^ io_encData[26]) ^ io_encData[27]);
-  assign _zz_encoded_47 = io_encData[28];
-  assign _zz_encoded_49 = (((_zz_encoded_50 ^ _zz_encoded_55) ^ io_encData[19]) ^ io_encData[30]);
-  assign _zz_encoded_56 = io_encData[31];
-  assign _zz_encoded_57 = (((_zz_encoded_58 ^ _zz_encoded_63) ^ io_encData[29]) ^ io_encData[30]);
-  assign _zz_encoded_64 = io_encData[31];
-  assign _zz_encoded_2 = (((_zz_encoded_3 ^ _zz_encoded_6) ^ io_encData[5]) ^ io_encData[7]);
-  assign _zz_encoded_7 = io_encData[10];
-  assign _zz_encoded_12 = (((_zz_encoded_13 ^ _zz_encoded_16) ^ io_encData[8]) ^ io_encData[10]);
-  assign _zz_encoded_17 = io_encData[12];
-  assign _zz_encoded_22 = (((_zz_encoded_23 ^ _zz_encoded_26) ^ io_encData[9]) ^ io_encData[11]);
-  assign _zz_encoded_27 = io_encData[12];
-  assign _zz_encoded_32 = (((_zz_encoded_33 ^ _zz_encoded_36) ^ io_encData[13]) ^ io_encData[14]);
-  assign _zz_encoded_37 = io_encData[15];
-  assign _zz_encoded_41 = (((_zz_encoded_42 ^ _zz_encoded_45) ^ io_encData[17]) ^ io_encData[18]);
-  assign _zz_encoded_46 = io_encData[19];
-  assign _zz_encoded_50 = (((_zz_encoded_51 ^ _zz_encoded_54) ^ io_encData[16]) ^ io_encData[17]);
-  assign _zz_encoded_55 = io_encData[18];
-  assign _zz_encoded_58 = (((_zz_encoded_59 ^ _zz_encoded_62) ^ io_encData[26]) ^ io_encData[27]);
-  assign _zz_encoded_63 = io_encData[28];
-  assign _zz_encoded_3 = (((_zz_encoded_4 ^ _zz_encoded_5) ^ io_encData[1]) ^ io_encData[2]);
-  assign _zz_encoded_6 = io_encData[4];
-  assign _zz_encoded_13 = (((_zz_encoded_14 ^ _zz_encoded_15) ^ io_encData[3]) ^ io_encData[4]);
-  assign _zz_encoded_16 = io_encData[6];
-  assign _zz_encoded_23 = (((_zz_encoded_24 ^ _zz_encoded_25) ^ io_encData[3]) ^ io_encData[5]);
-  assign _zz_encoded_26 = io_encData[6];
-  assign _zz_encoded_33 = (((_zz_encoded_34 ^ _zz_encoded_35) ^ io_encData[7]) ^ io_encData[8]);
-  assign _zz_encoded_36 = io_encData[9];
-  assign _zz_encoded_42 = (((_zz_encoded_43 ^ _zz_encoded_44) ^ io_encData[8]) ^ io_encData[9]);
-  assign _zz_encoded_45 = io_encData[16];
-  assign _zz_encoded_51 = (((_zz_encoded_52 ^ _zz_encoded_53) ^ io_encData[13]) ^ io_encData[14]);
-  assign _zz_encoded_54 = io_encData[15];
-  assign _zz_encoded_59 = (((_zz_encoded_60 ^ _zz_encoded_61) ^ io_encData[23]) ^ io_encData[24]);
-  assign _zz_encoded_62 = io_encData[25];
-  assign _zz_encoded_4 = 1'b0;
-  assign _zz_encoded_5 = io_encData[0];
-  assign _zz_encoded_14 = (1'b0 ^ io_encData[0]);
-  assign _zz_encoded_15 = io_encData[1];
-  assign _zz_encoded_24 = (1'b0 ^ io_encData[0]);
-  assign _zz_encoded_25 = io_encData[2];
-  assign _zz_encoded_34 = ((1'b0 ^ io_encData[1]) ^ io_encData[2]);
-  assign _zz_encoded_35 = io_encData[3];
-  assign _zz_encoded_43 = (((1'b0 ^ io_encData[4]) ^ io_encData[5]) ^ io_encData[6]);
-  assign _zz_encoded_44 = io_encData[7];
-  assign _zz_encoded_52 = ((1'b0 ^ io_encData[10]) ^ io_encData[11]);
-  assign _zz_encoded_53 = io_encData[12];
-  assign _zz_encoded_60 = ((1'b0 ^ io_encData[20]) ^ io_encData[21]);
-  assign _zz_encoded_61 = io_encData[22];
-  assign _zz_syn = (((_zz_syn_1 ^ _zz_syn_8) ^ rawD[20]) ^ rawD[21]);
-  assign _zz_syn_9 = rawD[23];
-  assign _zz_syn_10 = (((_zz_syn_11 ^ _zz_syn_18) ^ rawD[22]) ^ rawD[24]);
-  assign _zz_syn_19 = rawD[27];
-  assign _zz_syn_20 = (((_zz_syn_21 ^ _zz_syn_28) ^ rawD[22]) ^ rawD[25]);
-  assign _zz_syn_29 = rawD[28];
-  assign _zz_syn_30 = (((_zz_syn_31 ^ _zz_syn_38) ^ rawD[25]) ^ rawD[29]);
-  assign _zz_syn_39 = ((_zz_syn_40 ^ _zz_syn_47) ^ rawD[29]);
-  assign _zz_syn_48 = {(_zz_syn_49 ^ _zz_syn_56),(_zz_syn_57 ^ _zz_syn_64)};
-  assign _zz_syn_1 = (((_zz_syn_2 ^ _zz_syn_7) ^ rawD[11]) ^ rawD[13]);
-  assign _zz_syn_8 = rawD[16];
-  assign _zz_syn_11 = (((_zz_syn_12 ^ _zz_syn_17) ^ rawD[14]) ^ rawD[17]);
-  assign _zz_syn_18 = rawD[20];
-  assign _zz_syn_21 = (((_zz_syn_22 ^ _zz_syn_27) ^ rawD[15]) ^ rawD[18]);
-  assign _zz_syn_28 = rawD[21];
-  assign _zz_syn_31 = (((_zz_syn_32 ^ _zz_syn_37) ^ rawD[19]) ^ rawD[23]);
-  assign _zz_syn_38 = rawD[24];
-  assign _zz_syn_40 = (((_zz_syn_41 ^ _zz_syn_46) ^ rawD[26]) ^ rawD[27]);
-  assign _zz_syn_47 = rawD[28];
-  assign _zz_syn_49 = (((_zz_syn_50 ^ _zz_syn_55) ^ rawD[19]) ^ rawD[30]);
-  assign _zz_syn_56 = rawD[31];
-  assign _zz_syn_57 = (((_zz_syn_58 ^ _zz_syn_63) ^ rawD[29]) ^ rawD[30]);
-  assign _zz_syn_64 = rawD[31];
-  assign _zz_syn_2 = (((_zz_syn_3 ^ _zz_syn_6) ^ rawD[5]) ^ rawD[7]);
-  assign _zz_syn_7 = rawD[10];
-  assign _zz_syn_12 = (((_zz_syn_13 ^ _zz_syn_16) ^ rawD[8]) ^ rawD[10]);
-  assign _zz_syn_17 = rawD[12];
-  assign _zz_syn_22 = (((_zz_syn_23 ^ _zz_syn_26) ^ rawD[9]) ^ rawD[11]);
-  assign _zz_syn_27 = rawD[12];
-  assign _zz_syn_32 = (((_zz_syn_33 ^ _zz_syn_36) ^ rawD[13]) ^ rawD[14]);
-  assign _zz_syn_37 = rawD[15];
-  assign _zz_syn_41 = (((_zz_syn_42 ^ _zz_syn_45) ^ rawD[17]) ^ rawD[18]);
-  assign _zz_syn_46 = rawD[19];
-  assign _zz_syn_50 = (((_zz_syn_51 ^ _zz_syn_54) ^ rawD[16]) ^ rawD[17]);
-  assign _zz_syn_55 = rawD[18];
-  assign _zz_syn_58 = (((_zz_syn_59 ^ _zz_syn_62) ^ rawD[26]) ^ rawD[27]);
-  assign _zz_syn_63 = rawD[28];
-  assign _zz_syn_3 = (((_zz_syn_4 ^ _zz_syn_5) ^ rawD[1]) ^ rawD[2]);
-  assign _zz_syn_6 = rawD[4];
-  assign _zz_syn_13 = (((_zz_syn_14 ^ _zz_syn_15) ^ rawD[3]) ^ rawD[4]);
-  assign _zz_syn_16 = rawD[6];
-  assign _zz_syn_23 = (((_zz_syn_24 ^ _zz_syn_25) ^ rawD[3]) ^ rawD[5]);
-  assign _zz_syn_26 = rawD[6];
-  assign _zz_syn_33 = (((_zz_syn_34 ^ _zz_syn_35) ^ rawD[7]) ^ rawD[8]);
-  assign _zz_syn_36 = rawD[9];
-  assign _zz_syn_42 = (((_zz_syn_43 ^ _zz_syn_44) ^ rawD[8]) ^ rawD[9]);
-  assign _zz_syn_45 = rawD[16];
-  assign _zz_syn_51 = (((_zz_syn_52 ^ _zz_syn_53) ^ rawD[13]) ^ rawD[14]);
-  assign _zz_syn_54 = rawD[15];
-  assign _zz_syn_59 = (((_zz_syn_60 ^ _zz_syn_61) ^ rawD[23]) ^ rawD[24]);
-  assign _zz_syn_62 = rawD[25];
-  assign _zz_syn_4 = 1'b0;
-  assign _zz_syn_5 = rawD[0];
-  assign _zz_syn_14 = (1'b0 ^ rawD[0]);
-  assign _zz_syn_15 = rawD[1];
-  assign _zz_syn_24 = (1'b0 ^ rawD[0]);
-  assign _zz_syn_25 = rawD[2];
-  assign _zz_syn_34 = ((1'b0 ^ rawD[1]) ^ rawD[2]);
-  assign _zz_syn_35 = rawD[3];
-  assign _zz_syn_43 = (((1'b0 ^ rawD[4]) ^ rawD[5]) ^ rawD[6]);
-  assign _zz_syn_44 = rawD[7];
-  assign _zz_syn_52 = ((1'b0 ^ rawD[10]) ^ rawD[11]);
-  assign _zz_syn_53 = rawD[12];
-  assign _zz_syn_60 = ((1'b0 ^ rawD[20]) ^ rawD[21]);
-  assign _zz_syn_61 = rawD[22];
-  assign encoded = ({(((_zz_encoded ^ _zz_encoded_9) ^ io_encData[26]) ^ io_encData[30]),((_zz_encoded_10 ^ _zz_encoded_19) ^ io_encData[31]),(_zz_encoded_20 ^ _zz_encoded_29),_zz_encoded_30,_zz_encoded_39,(_zz_encoded_49 ^ _zz_encoded_56),(_zz_encoded_57 ^ _zz_encoded_64),io_encData} ^ io_errInject);
+  assign _zz__zz_encoded = ((((1'b0 ^ io_encData[0]) ^ io_encData[1]) ^ io_encData[2]) ^ io_encData[4]);
+  assign _zz__zz_encoded_1 = io_encData[5];
+  assign _zz__zz_syn = ((((1'b0 ^ rawD[0]) ^ rawD[1]) ^ rawD[2]) ^ rawD[4]);
+  assign _zz__zz_syn_1 = rawD[5];
+  always @(*) begin
+    _zz_encoded[0] = (((((((((((_zz__zz_encoded ^ _zz__zz_encoded_1) ^ io_encData[7]) ^ io_encData[10]) ^ io_encData[11]) ^ io_encData[13]) ^ io_encData[16]) ^ io_encData[20]) ^ io_encData[21]) ^ io_encData[23]) ^ io_encData[26]) ^ io_encData[30]);
+    _zz_encoded[1] = (((((((((((((((1'b0 ^ io_encData[0]) ^ io_encData[1]) ^ io_encData[3]) ^ io_encData[4]) ^ io_encData[6]) ^ io_encData[8]) ^ io_encData[10]) ^ io_encData[12]) ^ io_encData[14]) ^ io_encData[17]) ^ io_encData[20]) ^ io_encData[22]) ^ io_encData[24]) ^ io_encData[27]) ^ io_encData[31]);
+    _zz_encoded[2] = ((((((((((((((1'b0 ^ io_encData[0]) ^ io_encData[2]) ^ io_encData[3]) ^ io_encData[5]) ^ io_encData[6]) ^ io_encData[9]) ^ io_encData[11]) ^ io_encData[12]) ^ io_encData[15]) ^ io_encData[18]) ^ io_encData[21]) ^ io_encData[22]) ^ io_encData[25]) ^ io_encData[28]);
+    _zz_encoded[3] = ((((((((((((((1'b0 ^ io_encData[1]) ^ io_encData[2]) ^ io_encData[3]) ^ io_encData[7]) ^ io_encData[8]) ^ io_encData[9]) ^ io_encData[13]) ^ io_encData[14]) ^ io_encData[15]) ^ io_encData[19]) ^ io_encData[23]) ^ io_encData[24]) ^ io_encData[25]) ^ io_encData[29]);
+    _zz_encoded[4] = ((((((((((((((1'b0 ^ io_encData[4]) ^ io_encData[5]) ^ io_encData[6]) ^ io_encData[7]) ^ io_encData[8]) ^ io_encData[9]) ^ io_encData[16]) ^ io_encData[17]) ^ io_encData[18]) ^ io_encData[19]) ^ io_encData[26]) ^ io_encData[27]) ^ io_encData[28]) ^ io_encData[29]);
+    _zz_encoded[5] = ((((((((((((1'b0 ^ io_encData[10]) ^ io_encData[11]) ^ io_encData[12]) ^ io_encData[13]) ^ io_encData[14]) ^ io_encData[15]) ^ io_encData[16]) ^ io_encData[17]) ^ io_encData[18]) ^ io_encData[19]) ^ io_encData[30]) ^ io_encData[31]);
+    _zz_encoded[6] = ((((((((((((1'b0 ^ io_encData[20]) ^ io_encData[21]) ^ io_encData[22]) ^ io_encData[23]) ^ io_encData[24]) ^ io_encData[25]) ^ io_encData[26]) ^ io_encData[27]) ^ io_encData[28]) ^ io_encData[29]) ^ io_encData[30]) ^ io_encData[31]);
+  end
+
+  assign encoded = ({_zz_encoded,io_encData} ^ io_errInject);
   assign rawD = encoded[31 : 0];
   assign rawP = encoded[38 : 32];
-  assign syn = (rawP ^ {(((_zz_syn ^ _zz_syn_9) ^ rawD[26]) ^ rawD[30]),((_zz_syn_10 ^ _zz_syn_19) ^ rawD[31]),(_zz_syn_20 ^ _zz_syn_29),_zz_syn_30,_zz_syn_39,(_zz_syn_49 ^ _zz_syn_56),(_zz_syn_57 ^ _zz_syn_64)});
+  always @(*) begin
+    _zz_syn[0] = (((((((((((_zz__zz_syn ^ _zz__zz_syn_1) ^ rawD[7]) ^ rawD[10]) ^ rawD[11]) ^ rawD[13]) ^ rawD[16]) ^ rawD[20]) ^ rawD[21]) ^ rawD[23]) ^ rawD[26]) ^ rawD[30]);
+    _zz_syn[1] = (((((((((((((((1'b0 ^ rawD[0]) ^ rawD[1]) ^ rawD[3]) ^ rawD[4]) ^ rawD[6]) ^ rawD[8]) ^ rawD[10]) ^ rawD[12]) ^ rawD[14]) ^ rawD[17]) ^ rawD[20]) ^ rawD[22]) ^ rawD[24]) ^ rawD[27]) ^ rawD[31]);
+    _zz_syn[2] = ((((((((((((((1'b0 ^ rawD[0]) ^ rawD[2]) ^ rawD[3]) ^ rawD[5]) ^ rawD[6]) ^ rawD[9]) ^ rawD[11]) ^ rawD[12]) ^ rawD[15]) ^ rawD[18]) ^ rawD[21]) ^ rawD[22]) ^ rawD[25]) ^ rawD[28]);
+    _zz_syn[3] = ((((((((((((((1'b0 ^ rawD[1]) ^ rawD[2]) ^ rawD[3]) ^ rawD[7]) ^ rawD[8]) ^ rawD[9]) ^ rawD[13]) ^ rawD[14]) ^ rawD[15]) ^ rawD[19]) ^ rawD[23]) ^ rawD[24]) ^ rawD[25]) ^ rawD[29]);
+    _zz_syn[4] = ((((((((((((((1'b0 ^ rawD[4]) ^ rawD[5]) ^ rawD[6]) ^ rawD[7]) ^ rawD[8]) ^ rawD[9]) ^ rawD[16]) ^ rawD[17]) ^ rawD[18]) ^ rawD[19]) ^ rawD[26]) ^ rawD[27]) ^ rawD[28]) ^ rawD[29]);
+    _zz_syn[5] = ((((((((((((1'b0 ^ rawD[10]) ^ rawD[11]) ^ rawD[12]) ^ rawD[13]) ^ rawD[14]) ^ rawD[15]) ^ rawD[16]) ^ rawD[17]) ^ rawD[18]) ^ rawD[19]) ^ rawD[30]) ^ rawD[31]);
+    _zz_syn[6] = ((((((((((((1'b0 ^ rawD[20]) ^ rawD[21]) ^ rawD[22]) ^ rawD[23]) ^ rawD[24]) ^ rawD[25]) ^ rawD[26]) ^ rawD[27]) ^ rawD[28]) ^ rawD[29]) ^ rawD[30]) ^ rawD[31]);
+  end
+
+  assign syn = (rawP ^ _zz_syn);
   assign nz = (syn != 7'h0);
   assign oddP = (^syn);
   assign ce = (nz && oddP);
@@ -666,9 +457,9 @@ module RasSecdedWatchdog (
   assign io_decWord = (rawD ^ fixMask);
   assign io_eccCe = ce;
   assign io_eccUe = ue;
-  assign when_RasSecdedWatchdog_l60 = (io_busPending && (! io_busRsp));
-  assign when_RasSecdedWatchdog_l61 = (16'h0040 <= wdCnt);
-  assign when_RasSecdedWatchdog_l72 = (ce || ue);
+  assign when_RasSecdedWatchdog_l61 = (io_busPending && (! io_busRsp));
+  assign when_RasSecdedWatchdog_l62 = (16'h0040 <= wdCnt);
+  assign when_RasSecdedWatchdog_l73 = (ce || ue);
   assign io_busTimeout = wdErr;
   assign io_faultCnt = fCnt;
   always @(posedge clk) begin
@@ -677,8 +468,8 @@ module RasSecdedWatchdog (
       wdErr <= 1'b0;
       fCnt <= 16'h0;
     end else begin
-      if(when_RasSecdedWatchdog_l60) begin
-        if(when_RasSecdedWatchdog_l61) begin
+      if(when_RasSecdedWatchdog_l61) begin
+        if(when_RasSecdedWatchdog_l62) begin
           wdErr <= 1'b1;
           wdCnt <= 16'h0;
           fCnt <= (fCnt + 16'h0001);
@@ -691,7 +482,7 @@ module RasSecdedWatchdog (
           wdErr <= 1'b0;
         end
       end
-      if(when_RasSecdedWatchdog_l72) begin
+      if(when_RasSecdedWatchdog_l73) begin
         fCnt <= (fCnt + 16'h0001);
       end
     end
@@ -720,7 +511,9 @@ module AtomicCryptoCfi (
   input  wire          resetn
 );
 
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_masked;
+/* verilator lint_on UNUSEDSIGNAL */
   reg                 elpR;
   wire                ssMismatch;
   wire                lpMismatch;
@@ -776,46 +569,99 @@ module AluBitmanipMulDiv (
   input  wire          resetn
 );
 
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [127:0]  _zz_combRes_1;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_2;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_3;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_4;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_5;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_6;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire                _zz_combRes_7;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_8;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_9;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_10;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_11;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_12;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_13;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_14;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_15;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_16;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_17;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire                _zz_combRes_18;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_19;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_20;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_21;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_22;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_23;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_24;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [63:0]   _zz_combRes_25;
+/* verilator lint_on UNUSEDSIGNAL */
   reg        [63:0]   combRes;
   reg                 divBusy;
   reg        [3:0]    divCnt;
   reg                 divDone;
-  reg        [63:0]   divRem;
   reg        [63:0]   divQuo;
   reg        [63:0]   divDen;
   reg                 divZkt;
   reg        [63:0]   resReg;
   wire                isDiv;
-  wire                when_AluBitmanipMulDiv_l55;
+  wire                when_AluBitmanipMulDiv_l54;
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [3:0]    _zz_divCnt;
-  wire                when_AluBitmanipMulDiv_l67;
-  wire                when_AluBitmanipMulDiv_l74;
+/* verilator lint_on UNUSEDSIGNAL */
+  wire                when_AluBitmanipMulDiv_l65;
+  wire                when_AluBitmanipMulDiv_l72;
 
   assign _zz_combRes = (io_a <<< 1);
   assign _zz_combRes_1 = (io_a * io_b);
@@ -883,10 +729,10 @@ module AluBitmanipMulDiv (
   end
 
   assign isDiv = (io_op == 5'h09);
-  assign when_AluBitmanipMulDiv_l55 = ((io_start && isDiv) && (! divBusy));
+  assign when_AluBitmanipMulDiv_l54 = ((io_start && isDiv) && (! divBusy));
   assign _zz_divCnt = (divCnt + 4'b0001);
-  assign when_AluBitmanipMulDiv_l67 = ((_zz_divCnt == 4'b1000) || ((! divZkt) && ((divDen == 64'h0) || (divQuo < divDen))));
-  assign when_AluBitmanipMulDiv_l74 = (io_start && (! isDiv));
+  assign when_AluBitmanipMulDiv_l65 = ((_zz_divCnt == 4'b1000) || ((! divZkt) && ((divDen == 64'h0) || (divQuo < divDen))));
+  assign when_AluBitmanipMulDiv_l72 = (io_start && (! isDiv));
   assign io_busy = divBusy;
   assign io_done = divDone;
   assign io_result = resReg;
@@ -895,24 +741,22 @@ module AluBitmanipMulDiv (
       divBusy <= 1'b0;
       divCnt <= 4'b0000;
       divDone <= 1'b0;
-      divRem <= 64'h0;
       divQuo <= 64'h0;
       divDen <= 64'h0;
       divZkt <= 1'b0;
       resReg <= 64'h0;
     end else begin
       divDone <= 1'b0;
-      if(when_AluBitmanipMulDiv_l55) begin
+      if(when_AluBitmanipMulDiv_l54) begin
         divBusy <= 1'b1;
         divCnt <= 4'b0000;
         divZkt <= (io_zktMode || 1'b1);
         divDen <= io_b;
-        divRem <= 64'h0;
         divQuo <= io_a;
       end else begin
         if(divBusy) begin
           divCnt <= _zz_divCnt;
-          if(when_AluBitmanipMulDiv_l67) begin
+          if(when_AluBitmanipMulDiv_l65) begin
             divBusy <= 1'b0;
             divDone <= 1'b1;
             resReg <= ((divDen == 64'h0) ? 64'hffffffffffffffff : divQuo);
@@ -920,7 +764,7 @@ module AluBitmanipMulDiv (
             divQuo <= (divQuo >>> 1);
           end
         end else begin
-          if(when_AluBitmanipMulDiv_l74) begin
+          if(when_AluBitmanipMulDiv_l72) begin
             divDone <= 1'b1;
             resReg <= combRes;
           end
@@ -947,11 +791,29 @@ module FrontendBpu (
   input  wire          resetn
 );
 
+/* verilator lint_off UNUSEDSIGNAL */
+  wire       [15:0]   _zz_fTag;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
+  wire       [11:0]   _zz_fTag_1;
+/* verilator lint_on UNUSEDSIGNAL */
   reg        [15:0]   _zz_hit;
-  reg        [1:0]    _zz_io_predTaken;
+  reg        [1:0]    _zz_bhtEntry;
   reg        [63:0]   _zz_io_predTgt;
-  wire       [63:0]   _zz_io_predTgt_1;
-  reg        [1:0]    _zz__zz_when_FrontendBpu_l42;
+/* verilator lint_off UNUSEDSIGNAL */
+  wire       [2:0]    _zz_io_predTgt_1;
+/* verilator lint_on UNUSEDSIGNAL */
+  reg        [63:0]   _zz_io_predTgt_2;
+/* verilator lint_off UNUSEDSIGNAL */
+  wire       [63:0]   _zz_io_predTgt_3;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
+  wire       [15:0]   _zz_uTag;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
+  wire       [11:0]   _zz_uTag_1;
+/* verilator lint_on UNUSEDSIGNAL */
+  reg        [1:0]    _zz__zz_when_FrontendBpu_l54;
   reg        [1:0]    bht_0;
   reg        [1:0]    bht_1;
   reg        [1:0]    bht_2;
@@ -1013,151 +875,219 @@ module FrontendBpu (
   wire       [3:0]    fIdx;
   wire       [15:0]   fTag;
   wire                hit;
+  wire       [1:0]    bhtEntry;
+  wire                takenPred;
   wire       [3:0]    uIdx;
+  wire       [15:0]   uTag;
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [15:0]   _zz_1;
-  wire       [15:0]   _zz_btbTag_0;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [15:0]   _zz_2;
-  wire       [1:0]    _zz_when_FrontendBpu_l42;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
+  wire       [1:0]    _zz_when_FrontendBpu_l54;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [15:0]   _zz_3;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire                _zz_4;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire                _zz_5;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire                _zz_6;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire                _zz_7;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire                _zz_8;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire                _zz_9;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire                _zz_10;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire                _zz_11;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire                _zz_12;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire                _zz_13;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire                _zz_14;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire                _zz_15;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire                _zz_16;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire                _zz_17;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire                _zz_18;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire                _zz_19;
-  wire                when_FrontendBpu_l42;
+/* verilator lint_on UNUSEDSIGNAL */
+  wire                when_FrontendBpu_l54;
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [1:0]    _zz_bht_0;
-  wire                when_FrontendBpu_l43;
+/* verilator lint_on UNUSEDSIGNAL */
+  wire                when_FrontendBpu_l55;
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [1:0]    _zz_bht_0_1;
+/* verilator lint_on UNUSEDSIGNAL */
+/* verilator lint_off UNUSEDSIGNAL */
   wire       [7:0]    _zz_20;
+/* verilator lint_on UNUSEDSIGNAL */
 
-  assign _zz_io_predTgt_1 = (io_fetchPc + 64'h0000000000000004);
+  assign _zz_fTag_1 = {io_fetchPc[63 : 54],io_fetchPc[1 : 0]};
+  assign _zz_fTag = {4'd0, _zz_fTag_1};
+  assign _zz_io_predTgt_1 = (rasPtr - 3'b001);
+  assign _zz_io_predTgt_3 = (io_fetchPc + 64'h0000000000000004);
+  assign _zz_uTag_1 = {io_updPc[63 : 54],io_updPc[1 : 0]};
+  assign _zz_uTag = {4'd0, _zz_uTag_1};
   always @(*) begin
     case(fIdx)
       4'b0000 : begin
         _zz_hit = btbTag_0;
-        _zz_io_predTaken = bht_0;
-        _zz_io_predTgt = btbTgt_0;
+        _zz_bhtEntry = bht_0;
+        _zz_io_predTgt_2 = btbTgt_0;
       end
       4'b0001 : begin
         _zz_hit = btbTag_1;
-        _zz_io_predTaken = bht_1;
-        _zz_io_predTgt = btbTgt_1;
+        _zz_bhtEntry = bht_1;
+        _zz_io_predTgt_2 = btbTgt_1;
       end
       4'b0010 : begin
         _zz_hit = btbTag_2;
-        _zz_io_predTaken = bht_2;
-        _zz_io_predTgt = btbTgt_2;
+        _zz_bhtEntry = bht_2;
+        _zz_io_predTgt_2 = btbTgt_2;
       end
       4'b0011 : begin
         _zz_hit = btbTag_3;
-        _zz_io_predTaken = bht_3;
-        _zz_io_predTgt = btbTgt_3;
+        _zz_bhtEntry = bht_3;
+        _zz_io_predTgt_2 = btbTgt_3;
       end
       4'b0100 : begin
         _zz_hit = btbTag_4;
-        _zz_io_predTaken = bht_4;
-        _zz_io_predTgt = btbTgt_4;
+        _zz_bhtEntry = bht_4;
+        _zz_io_predTgt_2 = btbTgt_4;
       end
       4'b0101 : begin
         _zz_hit = btbTag_5;
-        _zz_io_predTaken = bht_5;
-        _zz_io_predTgt = btbTgt_5;
+        _zz_bhtEntry = bht_5;
+        _zz_io_predTgt_2 = btbTgt_5;
       end
       4'b0110 : begin
         _zz_hit = btbTag_6;
-        _zz_io_predTaken = bht_6;
-        _zz_io_predTgt = btbTgt_6;
+        _zz_bhtEntry = bht_6;
+        _zz_io_predTgt_2 = btbTgt_6;
       end
       4'b0111 : begin
         _zz_hit = btbTag_7;
-        _zz_io_predTaken = bht_7;
-        _zz_io_predTgt = btbTgt_7;
+        _zz_bhtEntry = bht_7;
+        _zz_io_predTgt_2 = btbTgt_7;
       end
       4'b1000 : begin
         _zz_hit = btbTag_8;
-        _zz_io_predTaken = bht_8;
-        _zz_io_predTgt = btbTgt_8;
+        _zz_bhtEntry = bht_8;
+        _zz_io_predTgt_2 = btbTgt_8;
       end
       4'b1001 : begin
         _zz_hit = btbTag_9;
-        _zz_io_predTaken = bht_9;
-        _zz_io_predTgt = btbTgt_9;
+        _zz_bhtEntry = bht_9;
+        _zz_io_predTgt_2 = btbTgt_9;
       end
       4'b1010 : begin
         _zz_hit = btbTag_10;
-        _zz_io_predTaken = bht_10;
-        _zz_io_predTgt = btbTgt_10;
+        _zz_bhtEntry = bht_10;
+        _zz_io_predTgt_2 = btbTgt_10;
       end
       4'b1011 : begin
         _zz_hit = btbTag_11;
-        _zz_io_predTaken = bht_11;
-        _zz_io_predTgt = btbTgt_11;
+        _zz_bhtEntry = bht_11;
+        _zz_io_predTgt_2 = btbTgt_11;
       end
       4'b1100 : begin
         _zz_hit = btbTag_12;
-        _zz_io_predTaken = bht_12;
-        _zz_io_predTgt = btbTgt_12;
+        _zz_bhtEntry = bht_12;
+        _zz_io_predTgt_2 = btbTgt_12;
       end
       4'b1101 : begin
         _zz_hit = btbTag_13;
-        _zz_io_predTaken = bht_13;
-        _zz_io_predTgt = btbTgt_13;
+        _zz_bhtEntry = bht_13;
+        _zz_io_predTgt_2 = btbTgt_13;
       end
       4'b1110 : begin
         _zz_hit = btbTag_14;
-        _zz_io_predTaken = bht_14;
-        _zz_io_predTgt = btbTgt_14;
+        _zz_bhtEntry = bht_14;
+        _zz_io_predTgt_2 = btbTgt_14;
       end
       default : begin
         _zz_hit = btbTag_15;
-        _zz_io_predTaken = bht_15;
-        _zz_io_predTgt = btbTgt_15;
+        _zz_bhtEntry = bht_15;
+        _zz_io_predTgt_2 = btbTgt_15;
       end
+    endcase
+  end
+
+  always @(*) begin
+    case(_zz_io_predTgt_1)
+      3'b000 : _zz_io_predTgt = ras_0;
+      3'b001 : _zz_io_predTgt = ras_1;
+      3'b010 : _zz_io_predTgt = ras_2;
+      3'b011 : _zz_io_predTgt = ras_3;
+      3'b100 : _zz_io_predTgt = ras_4;
+      3'b101 : _zz_io_predTgt = ras_5;
+      3'b110 : _zz_io_predTgt = ras_6;
+      default : _zz_io_predTgt = ras_7;
     endcase
   end
 
   always @(*) begin
     case(uIdx)
-      4'b0000 : _zz__zz_when_FrontendBpu_l42 = bht_0;
-      4'b0001 : _zz__zz_when_FrontendBpu_l42 = bht_1;
-      4'b0010 : _zz__zz_when_FrontendBpu_l42 = bht_2;
-      4'b0011 : _zz__zz_when_FrontendBpu_l42 = bht_3;
-      4'b0100 : _zz__zz_when_FrontendBpu_l42 = bht_4;
-      4'b0101 : _zz__zz_when_FrontendBpu_l42 = bht_5;
-      4'b0110 : _zz__zz_when_FrontendBpu_l42 = bht_6;
-      4'b0111 : _zz__zz_when_FrontendBpu_l42 = bht_7;
-      4'b1000 : _zz__zz_when_FrontendBpu_l42 = bht_8;
-      4'b1001 : _zz__zz_when_FrontendBpu_l42 = bht_9;
-      4'b1010 : _zz__zz_when_FrontendBpu_l42 = bht_10;
-      4'b1011 : _zz__zz_when_FrontendBpu_l42 = bht_11;
-      4'b1100 : _zz__zz_when_FrontendBpu_l42 = bht_12;
-      4'b1101 : _zz__zz_when_FrontendBpu_l42 = bht_13;
-      4'b1110 : _zz__zz_when_FrontendBpu_l42 = bht_14;
-      default : _zz__zz_when_FrontendBpu_l42 = bht_15;
+      4'b0000 : _zz__zz_when_FrontendBpu_l54 = bht_0;
+      4'b0001 : _zz__zz_when_FrontendBpu_l54 = bht_1;
+      4'b0010 : _zz__zz_when_FrontendBpu_l54 = bht_2;
+      4'b0011 : _zz__zz_when_FrontendBpu_l54 = bht_3;
+      4'b0100 : _zz__zz_when_FrontendBpu_l54 = bht_4;
+      4'b0101 : _zz__zz_when_FrontendBpu_l54 = bht_5;
+      4'b0110 : _zz__zz_when_FrontendBpu_l54 = bht_6;
+      4'b0111 : _zz__zz_when_FrontendBpu_l54 = bht_7;
+      4'b1000 : _zz__zz_when_FrontendBpu_l54 = bht_8;
+      4'b1001 : _zz__zz_when_FrontendBpu_l54 = bht_9;
+      4'b1010 : _zz__zz_when_FrontendBpu_l54 = bht_10;
+      4'b1011 : _zz__zz_when_FrontendBpu_l54 = bht_11;
+      4'b1100 : _zz__zz_when_FrontendBpu_l54 = bht_12;
+      4'b1101 : _zz__zz_when_FrontendBpu_l54 = bht_13;
+      4'b1110 : _zz__zz_when_FrontendBpu_l54 = bht_14;
+      default : _zz__zz_when_FrontendBpu_l54 = bht_15;
     endcase
   end
 
   assign fIdx = (io_fetchPc[5 : 2] ^ ghr);
-  assign fTag = io_fetchPc[21 : 6];
+  assign fTag = (((io_fetchPc[21 : 6] ^ io_fetchPc[37 : 22]) ^ io_fetchPc[53 : 38]) ^ _zz_fTag);
   assign hit = (_zz_hit == fTag);
-  assign io_predTaken = (hit && _zz_io_predTaken[1]);
-  assign io_predTgt = (hit ? _zz_io_predTgt : _zz_io_predTgt_1);
+  assign bhtEntry = _zz_bhtEntry;
+  assign takenPred = (2'b10 <= bhtEntry);
+  assign io_predTaken = (hit && takenPred);
+  assign io_predTgt = (io_rasPop ? _zz_io_predTgt : (hit ? _zz_io_predTgt_2 : _zz_io_predTgt_3));
   assign uIdx = (io_updPc[5 : 2] ^ ghr);
+  assign uTag = (((io_updPc[21 : 6] ^ io_updPc[37 : 22]) ^ io_updPc[53 : 38]) ^ _zz_uTag);
   assign _zz_1 = ({15'd0,1'b1} <<< uIdx);
-  assign _zz_btbTag_0 = io_updPc[21 : 6];
   assign _zz_2 = ({15'd0,1'b1} <<< uIdx);
-  assign _zz_when_FrontendBpu_l42 = _zz__zz_when_FrontendBpu_l42;
+  assign _zz_when_FrontendBpu_l54 = _zz__zz_when_FrontendBpu_l54;
   assign _zz_3 = ({15'd0,1'b1} <<< uIdx);
   assign _zz_4 = _zz_3[0];
   assign _zz_5 = _zz_3[1];
@@ -1175,10 +1105,10 @@ module FrontendBpu (
   assign _zz_17 = _zz_3[13];
   assign _zz_18 = _zz_3[14];
   assign _zz_19 = _zz_3[15];
-  assign when_FrontendBpu_l42 = (io_updTaken && (_zz_when_FrontendBpu_l42 != 2'b11));
-  assign _zz_bht_0 = (_zz_when_FrontendBpu_l42 + 2'b01);
-  assign when_FrontendBpu_l43 = ((! io_updTaken) && (_zz_when_FrontendBpu_l42 != 2'b00));
-  assign _zz_bht_0_1 = (_zz_when_FrontendBpu_l42 - 2'b01);
+  assign when_FrontendBpu_l54 = (io_updTaken && (_zz_when_FrontendBpu_l54 != 2'b11));
+  assign _zz_bht_0 = (_zz_when_FrontendBpu_l54 + 2'b01);
+  assign when_FrontendBpu_l55 = ((! io_updTaken) && (_zz_when_FrontendBpu_l54 != 2'b00));
+  assign _zz_bht_0_1 = (_zz_when_FrontendBpu_l54 - 2'b01);
   assign _zz_20 = ({7'd0,1'b1} <<< rasPtr);
   always @(posedge clk) begin
     if(!resetn) begin
@@ -1244,52 +1174,52 @@ module FrontendBpu (
       if(io_updValid) begin
         ghr <= {ghr[2 : 0],io_updTaken};
         if(_zz_1[0]) begin
-          btbTag_0 <= _zz_btbTag_0;
+          btbTag_0 <= uTag;
         end
         if(_zz_1[1]) begin
-          btbTag_1 <= _zz_btbTag_0;
+          btbTag_1 <= uTag;
         end
         if(_zz_1[2]) begin
-          btbTag_2 <= _zz_btbTag_0;
+          btbTag_2 <= uTag;
         end
         if(_zz_1[3]) begin
-          btbTag_3 <= _zz_btbTag_0;
+          btbTag_3 <= uTag;
         end
         if(_zz_1[4]) begin
-          btbTag_4 <= _zz_btbTag_0;
+          btbTag_4 <= uTag;
         end
         if(_zz_1[5]) begin
-          btbTag_5 <= _zz_btbTag_0;
+          btbTag_5 <= uTag;
         end
         if(_zz_1[6]) begin
-          btbTag_6 <= _zz_btbTag_0;
+          btbTag_6 <= uTag;
         end
         if(_zz_1[7]) begin
-          btbTag_7 <= _zz_btbTag_0;
+          btbTag_7 <= uTag;
         end
         if(_zz_1[8]) begin
-          btbTag_8 <= _zz_btbTag_0;
+          btbTag_8 <= uTag;
         end
         if(_zz_1[9]) begin
-          btbTag_9 <= _zz_btbTag_0;
+          btbTag_9 <= uTag;
         end
         if(_zz_1[10]) begin
-          btbTag_10 <= _zz_btbTag_0;
+          btbTag_10 <= uTag;
         end
         if(_zz_1[11]) begin
-          btbTag_11 <= _zz_btbTag_0;
+          btbTag_11 <= uTag;
         end
         if(_zz_1[12]) begin
-          btbTag_12 <= _zz_btbTag_0;
+          btbTag_12 <= uTag;
         end
         if(_zz_1[13]) begin
-          btbTag_13 <= _zz_btbTag_0;
+          btbTag_13 <= uTag;
         end
         if(_zz_1[14]) begin
-          btbTag_14 <= _zz_btbTag_0;
+          btbTag_14 <= uTag;
         end
         if(_zz_1[15]) begin
-          btbTag_15 <= _zz_btbTag_0;
+          btbTag_15 <= uTag;
         end
         if(_zz_2[0]) begin
           btbTgt_0 <= io_updTgt;
@@ -1339,7 +1269,7 @@ module FrontendBpu (
         if(_zz_2[15]) begin
           btbTgt_15 <= io_updTgt;
         end
-        if(when_FrontendBpu_l42) begin
+        if(when_FrontendBpu_l54) begin
           if(_zz_4) begin
             bht_0 <= _zz_bht_0;
           end
@@ -1389,7 +1319,7 @@ module FrontendBpu (
             bht_15 <= _zz_bht_0;
           end
         end
-        if(when_FrontendBpu_l43) begin
+        if(when_FrontendBpu_l55) begin
           if(_zz_4) begin
             bht_0 <= _zz_bht_0_1;
           end
@@ -1476,3 +1406,4 @@ module FrontendBpu (
 
 
 endmodule
+/* verilator lint_on DECLFILENAME */
