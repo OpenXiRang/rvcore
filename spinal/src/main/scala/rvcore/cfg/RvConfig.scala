@@ -129,10 +129,13 @@ case class RvConfig(
   roccSlots: Int = 3,
   // Industrial security/RAS controls
   zktStrict: Boolean = true,
-  secdedEcc: Boolean = true
+  secdedEcc: Boolean = true,
+  oooRobEntries: Int = 16,
+  matrixTile: Int = 4,
+  extHypervisor: Boolean = true
 ) {
   require(xlen == 32 || xlen == 64, s"Invalid XLEN=$xlen")
-  require(issueWidth == 1 || issueWidth == 2, s"Invalid issueWidth=$issueWidth")
+  require(issueWidth >= 1 && issueWidth <= 4, s"Invalid issueWidth=$issueWidth")
   require(l1dWays >= mshrs && (l1dWays & (l1dWays - 1)) == 0, s"l1dWays=$l1dWays must be pow2 >= mshrs=$mshrs")
   require(vlen >= elen && (vlen & (vlen - 1)) == 0, s"vlen=$vlen must be pow2 >= elen=$elen")
   require(!(extZfinx && extF), "Zfinx conflicts with F")
@@ -146,6 +149,8 @@ case class RvConfig(
   require(targetMhz >= 50 && targetMhz <= 3400, s"targetMhz=$targetMhz out of range [50, 3400]")
   require(pipeStages >= 3 && pipeStages <= 12, s"pipeStages=$pipeStages out of range [3, 12]")
   require(!(tier == CoreTier.Tiny && issueWidth > 1), "Tiny tier must be single-issue")
+  require(oooRobEntries >= 8 && (oooRobEntries & (oooRobEntries - 1)) == 0, s"oooRobEntries must be pow2 >= 8")
+  require(matrixTile == 2 || matrixTile == 4, s"Invalid matrixTile=$matrixTile")
   require(!(targetMhz > 200 && pipeStages < 6), s"targetMhz=$targetMhz requires pipeStages >= 6")
   require(!(zktStrict && extZkt && mulDivMode != MulDivMode.ConstantTimeSec), "zktStrict requires ConstantTimeSec divider")
 }
@@ -181,5 +186,5 @@ object RvConfig {
     extZicfiss = false, extZicfilp = false, extZkt = false, zktStrict = false
   )
   def rva23s64: RvConfig = RvConfig(tier = CoreTier.Big, targetMhz = 150, pipeStages = 5, xlen = 64, issueWidth = 2, mmuMode = "sv39", extV = true, extZicfiss = true, extZicfilp = true)
-  def rvb231s64: RvConfig = RvConfig(tier = CoreTier.Huge, targetMhz = 1000, pipeStages = 8, l1dWays = 4, mshrs = 4, vlen = 256, xlen = 64, issueWidth = 2, mmuMode = "sv48", extSspmp = true, extZiccid = true, extZalasr = true)
+  def rvb231s64: RvConfig = RvConfig(tier = CoreTier.Huge, targetMhz = 1000, pipeStages = 8, l1dWays = 4, mshrs = 4, vlen = 256, xlen = 64, issueWidth = 4, oooRobEntries = 32, mmuMode = "sv48", extSspmp = true, extZiccid = true, extZalasr = true)
 }
