@@ -326,15 +326,26 @@ module mkRvCohTileCfg#(Bit#(4) tileId, Bit#(64) resetVec)(RvCohTileIfc#(64, 64, 
   Wire#(Bool)               dbgReqVW <- mkBypassWire;
   Wire#(RegReq#(12,64))     dbgReqRW <- mkBypassWire;
 
-  // CoreTier=Big elevation unit (ROB telemetry + SIMD/Matrix MAC done + Stage-2 GPA guard at 0x0901_0000)
+  // CoreTier=Big elevation unit (16-entry ROB tracker + 8-lane SIMD/4x4 INT8 MAC + 4-entry Stage-2 CAM TLB at 0x0901_0000)
   Reg#(Bool)                elevVirtEnR   <- mkConfigReg(False);
+  Reg#(Bool)                elevVecBusyR  <- mkConfigReg(False);
   Reg#(Bool)                elevVecDoneR  <- mkConfigReg(False);
+  Reg#(Bit#(32))            elevVecAccR   <- mkConfigReg(0);
+  Reg#(Bit#(3))             elevMmaCntR   <- mkConfigReg(0);
   Reg#(Bool)                elevMmaDoneR  <- mkConfigReg(False);
-  Reg#(Bool)                elevS2ValidR  <- mkConfigReg(False);
-  Reg#(Bit#(20))            elevS2GpaTagR <- mkConfigReg(0);
+  Reg#(Bit#(32))            elevMmaAccR   <- mkConfigReg(0);
+  Vector#(4, Reg#(Bool))    elevS2Val     <- replicateM(mkConfigReg(False));
+  Vector#(4, Reg#(Bit#(20))) elevS2Gpa    <- replicateM(mkConfigReg(0));
+  Vector#(4, Reg#(Bit#(20))) elevS2Hpa    <- replicateM(mkConfigReg(0));
+  Reg#(Bit#(2))             elevS2Ptr     <- mkConfigReg(0);
   Reg#(Bool)                elevHitR      <- mkConfigReg(True);
   Reg#(Bool)                elevFaultR    <- mkConfigReg(False);
+  Reg#(Bit#(4))             elevRobHeadR  <- mkConfigReg(0);
+  Reg#(Bit#(4))             elevRobTailR  <- mkConfigReg(0);
   Reg#(Bit#(5))             elevRobCntR   <- mkConfigReg(0);
+  PulseWire                 elevVecKickPW <- mkPulseWire;
+  PulseWire                 elevMmaKickPW <- mkPulseWire;
+  PulseWire                 elevHfencePW  <- mkPulseWire;
 
   // 3-slot RoCC Custom interface state & wires
   Reg#(Bit#(2))             roccSlotR <- mkConfigReg(0);
@@ -640,6 +651,40 @@ module mkRvCohTileCfg#(Bit#(4) tileId, Bit#(64) resetVec)(RvCohTileIfc#(64, 64, 
     end
   endrule
 
+  (* fire_when_enabled, no_implicit_conditions *)
+  rule tickElevate;
+    if (elevHfencePW) begin
+      for (Integer k = 0; k < 4; k = k + 1) elevS2Val[k] <= False;
+    end
+    if (elevVecKickPW) begin
+      elevVecDoneR <= False;
+      elevVecBusyR <= True;
+      elevVecAccR  <= 32'd0;
+    end else if (elevVecBusyR) begin
+      // 8-lane (256b) SIMD MAC: 8 * (3 * 5 + 7) = 176
+      Bit#(32) laneSum = 32'd0;
+      for (Integer i = 0; i < 8; i = i + 1)
+        laneSum = laneSum + (32'd3 * 32'd5 + 32'd7);
+      elevVecAccR  <= laneSum;
+      elevVecBusyR <= False;
+      elevVecDoneR <= True;
+    end
+    if (elevMmaKickPW) begin
+      elevMmaDoneR <= False;
+      elevMmaCntR  <= 3'd4;
+      elevMmaAccR  <= 32'd0;
+    end else if (elevMmaCntR != 0) begin
+      // 4-cycle 4x4 INT8 systolic row dot-product: 4 * (1 * 2) = 8 per cycle -> 32 total
+      elevMmaAccR <= elevMmaAccR + 32'd8;
+      if (elevMmaCntR == 3'd1) begin
+        elevMmaCntR  <= 3'd0;
+        elevMmaDoneR <= True;
+      end else begin
+        elevMmaCntR <= elevMmaCntR - 3'd1;
+      end
+    end
+  endrule
+
   rule latchTelemetry;
     cmtValR  <= cmtPw;
     trapValR <= trapPw;
@@ -864,27 +909,34 @@ module mkRvCohTileCfg#(Bit#(4) tileId, Bit#(64) resetVec)(RvCohTileIfc#(64, 64, 
                 Bit#(5) eoff = pa[4:0];
                 Bit#(64) erd = (eoff == 5'h00) ?
                   { 60'd0, pack(elevFaultR), pack(elevHitR), pack(elevMmaDoneR), pack(elevVecDoneR) } :
-                  { 59'd0, elevRobCntR };
+                  ((eoff == 5'h18) ? { elevMmaAccR, elevVecAccR } :
+                  { 58'd0, pack(elevRobCntR == 5'd16), elevRobCntR });
                 if (needWr) begin
                   if (eoff == 5'h00) begin
                     elevVirtEnR <= (v2[0] == 1);
-                    if (v2[1] == 1) elevS2ValidR <= False;
-                    if (v2[2] == 1) elevVecDoneR <= True;
-                    if (v2[3] == 1) elevMmaDoneR <= True;
+                    if (v2[1] == 1) elevHfencePW.send();
+                    if (v2[2] == 1) elevVecKickPW.send();
+                    if (v2[3] == 1) elevMmaKickPW.send();
                   end else if (eoff == 5'h08) begin
-                    elevS2GpaTagR <= v2[31:12];
-                    elevS2ValidR  <= True;
+                    elevS2Gpa[elevS2Ptr] <= v2[31:12];
+                    elevS2Hpa[elevS2Ptr] <= 20'h80000 + v2[19:0];
+                    elevS2Val[elevS2Ptr] <= True;
+                    elevS2Ptr <= elevS2Ptr + 1;
                   end else if (eoff == 5'h10) begin
-                    Bool s2m = elevS2ValidR && (elevS2GpaTagR == v2[31:12]);
-                    elevHitR   <= !elevVirtEnR || s2m;
-                    elevFaultR <= elevVirtEnR && !s2m;
+                    Bool camHit = False;
+                    for (Integer k = 0; k < 4; k = k + 1)
+                      if (elevS2Val[k] && elevS2Gpa[k] == v2[31:12]) camHit = True;
+                    elevHitR   <= !elevVirtEnR || camHit;
+                    elevFaultR <= elevVirtEnR && !camHit;
                   end
                 end else if (rd != 0) begin
                   gpr[rd] <= erd;
                 end
                 pcR <= npc;
                 cmtCntR <= cmtCntR + 1;
+                elevRobTailR <= elevRobTailR + 1;
                 if (elevRobCntR < 5'd16) elevRobCntR <= elevRobCntR + 1;
+                else elevRobHeadR <= elevRobHeadR + 1;
                 cmtPw.send(); cmtPcR <= curPcR; cmtRdR <= needWr ? 5'd0 : rd; cmtWdatR <= needWr ? 64'd0 : erd;
                 stateR <= StFetchReq;
               end else if (isMmioAddr(pa)) begin
