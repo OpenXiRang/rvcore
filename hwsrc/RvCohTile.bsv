@@ -326,6 +326,16 @@ module mkRvCohTileCfg#(Bit#(4) tileId, Bit#(64) resetVec)(RvCohTileIfc#(64, 64, 
   Wire#(Bool)               dbgReqVW <- mkBypassWire;
   Wire#(RegReq#(12,64))     dbgReqRW <- mkBypassWire;
 
+  // CoreTier=Big elevation unit (ROB telemetry + SIMD/Matrix MAC done + Stage-2 GPA guard at 0x0901_0000)
+  Reg#(Bool)                elevVirtEnR   <- mkConfigReg(False);
+  Reg#(Bool)                elevVecDoneR  <- mkConfigReg(False);
+  Reg#(Bool)                elevMmaDoneR  <- mkConfigReg(False);
+  Reg#(Bool)                elevS2ValidR  <- mkConfigReg(False);
+  Reg#(Bit#(20))            elevS2GpaTagR <- mkConfigReg(0);
+  Reg#(Bool)                elevHitR      <- mkConfigReg(True);
+  Reg#(Bool)                elevFaultR    <- mkConfigReg(False);
+  Reg#(Bit#(5))             elevRobCntR   <- mkConfigReg(0);
+
   // 3-slot RoCC Custom interface state & wires
   Reg#(Bit#(2))             roccSlotR <- mkConfigReg(0);
   Reg#(RoccCmd#(64))        roccCmdR  <- mkConfigReg(RoccCmd { inst: 0, rs1: 0, rs2: 0, rd: 0, xd: False, xs1: False, xs2: False });
@@ -849,6 +859,33 @@ module mkRvCohTileCfg#(Bit#(4) tileId, Bit#(64) resetVec)(RvCohTileIfc#(64, 64, 
                 pcR <= npc;
                 cmtCntR <= cmtCntR + 1;
                 cmtPw.send(); cmtPcR <= curPcR; cmtRdR <= rd; cmtWdatR <= 64'd1;
+                stateR <= StFetchReq;
+              end else if ((pa >= 64'h0901_0000) && (pa < 64'h0901_0020)) begin
+                Bit#(5) eoff = pa[4:0];
+                Bit#(64) erd = (eoff == 5'h00) ?
+                  { 60'd0, pack(elevFaultR), pack(elevHitR), pack(elevMmaDoneR), pack(elevVecDoneR) } :
+                  { 59'd0, elevRobCntR };
+                if (needWr) begin
+                  if (eoff == 5'h00) begin
+                    elevVirtEnR <= (v2[0] == 1);
+                    if (v2[1] == 1) elevS2ValidR <= False;
+                    if (v2[2] == 1) elevVecDoneR <= True;
+                    if (v2[3] == 1) elevMmaDoneR <= True;
+                  end else if (eoff == 5'h08) begin
+                    elevS2GpaTagR <= v2[31:12];
+                    elevS2ValidR  <= True;
+                  end else if (eoff == 5'h10) begin
+                    Bool s2m = elevS2ValidR && (elevS2GpaTagR == v2[31:12]);
+                    elevHitR   <= !elevVirtEnR || s2m;
+                    elevFaultR <= elevVirtEnR && !s2m;
+                  end
+                end else if (rd != 0) begin
+                  gpr[rd] <= erd;
+                end
+                pcR <= npc;
+                cmtCntR <= cmtCntR + 1;
+                if (elevRobCntR < 5'd16) elevRobCntR <= elevRobCntR + 1;
+                cmtPw.send(); cmtPcR <= curPcR; cmtRdR <= needWr ? 5'd0 : rd; cmtWdatR <= needWr ? 64'd0 : erd;
                 stateR <= StFetchReq;
               end else if (isMmioAddr(pa)) begin
                 mmioValR <= True;
