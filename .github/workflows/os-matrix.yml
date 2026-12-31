@@ -49,7 +49,7 @@ jobs:
           set -euo pipefail
           export PATH="$HOME/bsc-install/bin:$PATH"
           git clone --depth=1 https://github.com/OpenXiRang/xirang /tmp/xirang
-          python3 -m pip install --break-system-packages -q --no-deps /tmp/xirang/packages/xirang-* /tmp/xirang/packages/xirang
+          python3 -m pip install --break-system-packages -q --no-deps /tmp/xirang
           mkdir -p /tmp/ws
           for r in xrabi xrmath xrchan xrtrust; do
             git clone --depth=1 "https://github.com/OpenXiRang/$r" "/tmp/ws/$r"
